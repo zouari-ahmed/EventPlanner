@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: EvenementRepository::class)]
 class Evenement
@@ -16,21 +17,31 @@ class Evenement
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Assert\NotBlank(message: 'Le titre est obligatoire.')]
+    #[Assert\Length(max: 255)]
     #[ORM\Column(length: 255)]
     private ?string $titre = null;
 
+    #[Assert\NotBlank(message: 'La description est obligatoire.')]
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
 
+    #[Assert\NotNull(message: 'La date de début est obligatoire.')]
     #[ORM\Column]
     private ?\DateTime $dateDebut = null;
 
+    #[Assert\NotNull(message: 'La date de fin est obligatoire.')]
+    #[Assert\GreaterThan(propertyPath: 'dateDebut', message: 'La date de fin doit être après la date de début.')]
     #[ORM\Column]
     private ?\DateTime $dateFin = null;
 
+    #[Assert\NotBlank(message: 'Le lieu est obligatoire.')]
+    #[Assert\Length(max: 255)]
     #[ORM\Column(length: 255)]
     private ?string $lieu = null;
 
+    #[Assert\NotNull(message: 'La capacité est obligatoire.')]
+    #[Assert\Positive(message: 'La capacité doit être supérieure à 0.')]
     #[ORM\Column]
     private ?int $capaciteMax = null;
 
@@ -40,6 +51,7 @@ class Evenement
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
+    #[Assert\NotNull(message: 'Choisissez une catégorie.')]
     #[ORM\ManyToOne(inversedBy: 'evenements')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Categorie $categorie = null;
@@ -53,6 +65,7 @@ class Evenement
     public function __construct()
     {
         $this->inscriptions = new ArrayCollection();
+        $this->createdAt = new \DateTimeImmutable(); // date de création remplie automatiquement
     }
 
     public function getId(): ?int
@@ -65,7 +78,7 @@ class Evenement
         return $this->titre;
     }
 
-    public function setTitre(string $titre): static
+    public function setTitre(?string $titre): static
     {
         $this->titre = $titre;
 
@@ -77,7 +90,7 @@ class Evenement
         return $this->description;
     }
 
-    public function setDescription(string $description): static
+    public function setDescription(?string $description): static
     {
         $this->description = $description;
 
@@ -89,7 +102,7 @@ class Evenement
         return $this->dateDebut;
     }
 
-    public function setDateDebut(\DateTime $dateDebut): static
+    public function setDateDebut(?\DateTime $dateDebut): static
     {
         $this->dateDebut = $dateDebut;
 
@@ -101,7 +114,7 @@ class Evenement
         return $this->dateFin;
     }
 
-    public function setDateFin(\DateTime $dateFin): static
+    public function setDateFin(?\DateTime $dateFin): static
     {
         $this->dateFin = $dateFin;
 
@@ -113,7 +126,7 @@ class Evenement
         return $this->lieu;
     }
 
-    public function setLieu(string $lieu): static
+    public function setLieu(?string $lieu): static
     {
         $this->lieu = $lieu;
 
@@ -125,7 +138,7 @@ class Evenement
         return $this->capaciteMax;
     }
 
-    public function setCapaciteMax(int $capaciteMax): static
+    public function setCapaciteMax(?int $capaciteMax): static
     {
         $this->capaciteMax = $capaciteMax;
 

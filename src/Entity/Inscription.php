@@ -4,15 +4,22 @@ namespace App\Entity;
 
 use App\Repository\InscriptionRepository;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: InscriptionRepository::class)]
 class Inscription
 {
+    // Les 2 valeurs possibles du statut
+    public const STATUT_CONFIRME = 'CONFIRME';
+    public const STATUT_ANNULE = 'ANNULE';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
+    #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
+    #[Assert\Length(max: 255)]
     #[ORM\Column(length: 255)]
     private ?string $nomParticipant = null;
 
@@ -20,11 +27,15 @@ class Inscription
     private ?\DateTimeImmutable $dateInscription = null;
 
     #[ORM\Column(length: 20)]
-    private ?string $statut = null;
+    private ?string $statut = self::STATUT_CONFIRME; // confirmée par défaut
 
-   #[ORM\ManyToOne(inversedBy: 'inscriptions')]
-#[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
-private ?Evenement $evenement = null;
+    #[ORM\ManyToOne(inversedBy: 'inscriptions')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?Evenement $evenement = null;
+
+    #[Assert\NotBlank(message: "L'e-mail est obligatoire.")]
+    #[Assert\Email(message: "L'adresse e-mail n'est pas valide.")]
+    #[Assert\Length(max: 255)]
     #[ORM\Column(length: 255)]
     private ?string $emailParticipant = null;
 
@@ -38,7 +49,7 @@ private ?Evenement $evenement = null;
         return $this->nomParticipant;
     }
 
-    public function setNomParticipant(string $nomParticipant): static
+    public function setNomParticipant(?string $nomParticipant): static
     {
         $this->nomParticipant = $nomParticipant;
 
@@ -86,7 +97,7 @@ private ?Evenement $evenement = null;
         return $this->emailParticipant;
     }
 
-    public function setEmailParticipant(string $emailParticipant): static
+    public function setEmailParticipant(?string $emailParticipant): static
     {
         $this->emailParticipant = $emailParticipant;
 
