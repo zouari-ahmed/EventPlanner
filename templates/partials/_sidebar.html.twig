@@ -20,7 +20,11 @@
     <hr class="sidebar-divider">
     <div class="sidebar-heading">Gestion</div>
 
-    {# Les liens Événements et Catégories seront ajoutés aux étapes suivantes #}
+    <li class="nav-item {{ route starts with 'app_categorie' ? 'active' }}">
+        <a class="nav-link" href="{{ path('app_categorie_index') }}">
+            <i class="fas fa-fw fa-tags"></i><span>Catégories</span>
+        </a>
+    </li>
 
     <hr class="sidebar-divider d-none d-md-block">
     <div class="text-center d-none d-md-inline">

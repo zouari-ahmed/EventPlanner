@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ categorie.nom }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800"><i class="fas fa-tag text-primary"></i> {{ categorie.nom }}</h1>
+        <div>
+            <a href="{{ path('app_categorie_edit', {id: categorie.id}) }}" class="btn btn-warning btn-sm">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            <a href="{{ path('app_categorie_index') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i> Retour
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Description</h6>
+        </div>
+        <div class="card-body">
+            {{ categorie.description|default('Aucune description.')|nl2br }}
+        </div>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">
+                Événements de cette catégorie ({{ categorie.evenements|length }})
+            </h6>
+        </div>
+        <div class="card-body">
+            {# Navigation OneToMany : $categorie->getEvenements() #}
+            {% for evenement in categorie.evenements %}
+                <div class="border-bottom py-2">
+                    <strong>{{ evenement.titre }}</strong>
+                    <span class="text-muted small ml-2">
+                        <i class="far fa-calendar"></i> {{ evenement.dateDebut|date('d/m/Y H:i') }}
+                        — <i class="fas fa-map-marker-alt"></i> {{ evenement.lieu }}
+                    </span>
+                </div>
+            {% else %}
+                <p class="text-muted mb-0">Aucun événement dans cette catégorie.</p>
+            {% endfor %}
+        </div>
+    </div>
+{% endblock %}

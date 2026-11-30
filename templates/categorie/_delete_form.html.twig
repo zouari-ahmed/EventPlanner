@@ -1,0 +1,6 @@
+{# Suppression : formulaire POST + jeton CSRF (jamais un simple lien) #}
+<form method="post" action="{{ path('app_categorie_delete', {id: categorie.id}) }}" class="d-inline"
+      onsubmit="return confirm('Supprimer la catégorie « {{ categorie.nom|e('js') }} » ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ categorie.id) }}">
+    <button class="btn btn-danger btn-sm" title="Supprimer"><i class="fas fa-trash"></i></button>
+</form>

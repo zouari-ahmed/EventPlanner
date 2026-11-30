@@ -1,0 +1,10 @@
+{# Formulaire partagé par new.html.twig et edit.html.twig #}
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}    
+{{ form_widget(form) }}
+    <button type="submit" class="btn btn-success">
+        <i class="fas fa-save"></i> {{ button_label|default('Enregistrer') }}
+    </button>
+    <a href="{{ path('app_categorie_index') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+{{ form_end(form) }}
