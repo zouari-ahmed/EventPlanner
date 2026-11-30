@@ -1,24 +1,56 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}EventPlanner{% endblock %} | ISAAS</title>
 
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
+    {# Styles du thème SB Admin 2, chargés depuis public/ avec asset() #}
+    <link rel="stylesheet" href="{{ asset('sb-admin-2/vendor/fontawesome-free/css/all.min.css') }}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800">
+    <link rel="stylesheet" href="{{ asset('sb-admin-2/css/sb-admin-2.min.css') }}">
+    {% block stylesheets %}{% endblock %}
+</head>
 
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+<body id="page-top">
+<div id="wrapper">
+
+    {# Menu latéral (partial) #}
+    {% include 'partials/_sidebar.html.twig' %}
+
+    <div id="content-wrapper" class="d-flex flex-column">
+        <div id="content">
+
+            {# Barre du haut (partial) #}
+            {% include 'partials/_navbar.html.twig' %}
+
+            <div class="container-fluid">
+
+                {# Messages flash : success, danger, warning... #}
+                {% for type, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ type }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+
+                {# Contenu propre à chaque page #}
+                {% block body %}{% endblock %}
+
+            </div>
+        </div>
+
+        {# Pied de page (partial) #}
+        {% include 'partials/_footer.html.twig' %}
+    </div>
+</div>
+
+<script src="{{ asset('sb-admin-2/vendor/jquery/jquery.min.js') }}"></script>
+<script src="{{ asset('sb-admin-2/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('sb-admin-2/vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+<script src="{{ asset('sb-admin-2/js/sb-admin-2.min.js') }}"></script>
+{% block javascripts %}{% endblock %}
+</body>
 </html>

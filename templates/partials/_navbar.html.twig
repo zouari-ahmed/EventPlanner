@@ -1,0 +1,19 @@
+<nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+
+    {# Bouton menu sur mobile #}
+    <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
+        <i class="fa fa-bars"></i>
+    </button>
+
+    <span class="font-weight-bold text-primary">
+        <i class="fas fa-university"></i> ISAAS — Gestion des Événements & Inscriptions
+    </span>
+
+    <ul class="navbar-nav ml-auto">
+        <li class="nav-item">
+            <span class="nav-link text-gray-600 small">
+                <i class="far fa-clock mr-1"></i> {{ "now"|date("d/m/Y") }}
+            </span>
+        </li>
+    </ul>
+</nav>
