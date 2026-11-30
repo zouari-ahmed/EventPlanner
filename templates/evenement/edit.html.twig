@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Modifier l'événement{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4 text-gray-800">Modifier : {{ evenement.titre }}</h1>
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            {% if evenement.image %}
+                <p class="small text-gray-600 mb-1">Affiche actuelle :</p>
+                {{ include('evenement/_image.html.twig', {classe: 'rounded mb-3', hauteur: '120px'}) }}
+                <p class="small text-gray-600">Choisissez un nouveau fichier seulement si vous voulez la remplacer.</p>
+            {% endif %}
+            {{ include('evenement/_form.html.twig', {button_label: 'Mettre à jour'}) }}
+        </div>
+    </div>
+{% endblock %}

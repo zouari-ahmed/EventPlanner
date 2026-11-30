@@ -20,6 +20,18 @@
     <hr class="sidebar-divider">
     <div class="sidebar-heading">Gestion</div>
 
+    <li class="nav-item {{ route == 'app_evenement_index' ? 'active' }}">
+        <a class="nav-link" href="{{ path('app_evenement_index') }}">
+            <i class="fas fa-fw fa-th-large"></i><span>Catalogue</span>
+        </a>
+    </li>
+
+    <li class="nav-item {{ route in ['app_evenement_gestion', 'app_evenement_new', 'app_evenement_edit', 'app_evenement_show'] ? 'active' }}">
+        <a class="nav-link" href="{{ path('app_evenement_gestion') }}">
+            <i class="fas fa-fw fa-calendar-alt"></i><span>Gestion des événements</span>
+        </a>
+    </li>
+
     <li class="nav-item {{ route starts with 'app_categorie' ? 'active' }}">
         <a class="nav-link" href="{{ path('app_categorie_index') }}">
             <i class="fas fa-fw fa-tags"></i><span>Catégories</span>

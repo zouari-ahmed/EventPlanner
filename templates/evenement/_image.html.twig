@@ -1,0 +1,10 @@
+{# Affiche de l'événement, ou un bloc coloré si aucune image #}
+{% if evenement.image %}
+    <img src="{{ asset('uploads/events/' ~ evenement.image) }}" class="{{ classe|default('card-img-top') }}"
+         alt="{{ evenement.titre }}" style="height: {{ hauteur|default('180px') }}; object-fit: cover;">
+{% else %}
+    <div class="{{ classe|default('card-img-top') }} bg-gradient-primary d-flex align-items-center justify-content-center"
+         style="height: {{ hauteur|default('180px') }};">
+        <i class="fas fa-calendar-alt fa-3x text-white-50"></i>
+    </div>
+{% endif %}

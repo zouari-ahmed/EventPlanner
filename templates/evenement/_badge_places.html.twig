@@ -1,0 +1,6 @@
+{# Badge de statut : Rouge = Complet, Vert = Places disponibles #}
+{% if complet %}
+    <span class="badge badge-danger"><i class="fas fa-ban"></i> Complet</span>
+{% else %}
+    <span class="badge badge-success"><i class="fas fa-check"></i> {{ restantes }} place(s) disponible(s)</span>
+{% endif %}

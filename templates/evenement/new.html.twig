@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Publier un événement{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-4 text-gray-800">Publier un événement</h1>
+    <div class="card shadow mb-4">
+        <div class="card-body">
+            {{ include('evenement/_form.html.twig', {button_label: 'Publier'}) }}
+        </div>
+    </div>
+{% endblock %}

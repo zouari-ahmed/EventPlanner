@@ -1,0 +1,23 @@
+{{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+    <div class="row">
+        <div class="col-md-8">{{ form_row(form.titre) }}</div>
+        <div class="col-md-4">{{ form_row(form.categorie) }}</div>
+    </div>
+    {{ form_row(form.description) }}
+    <div class="row">
+        <div class="col-md-6">{{ form_row(form.dateDebut) }}</div>
+        <div class="col-md-6">{{ form_row(form.dateFin) }}</div>
+    </div>
+    <div class="row">
+        <div class="col-md-8">{{ form_row(form.lieu) }}</div>
+        <div class="col-md-4">{{ form_row(form.capaciteMax) }}</div>
+    </div>
+    {{ form_row(form.imageFile) }}
+
+    <button type="submit" class="btn btn-success">
+        <i class="fas fa-save"></i> {{ button_label|default('Enregistrer') }}
+    </button>
+    <a href="{{ path('app_evenement_gestion') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Retour
+    </a>
+{{ form_end(form) }}
