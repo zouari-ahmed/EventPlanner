@@ -1,0 +1,8 @@
+{# Annulation : POST + jeton CSRF + confirmation #}
+<form method="post" action="{{ path('app_inscription_annuler', {id: inscription.id}) }}" class="d-inline"
+      onsubmit="return confirm('Annuler l\'inscription de {{ inscription.nomParticipant|e('js') }} ?');">
+    <input type="hidden" name="_token" value="{{ csrf_token('annuler' ~ inscription.id) }}">
+    <button class="btn btn-outline-danger btn-sm" title="Annuler l'inscription">
+        <i class="fas fa-user-times"></i> Annuler
+    </button>
+</form>

@@ -3,9 +3,9 @@
 {% block title %}{{ evenement.titre }}{% endblock %}
 
 {% block body %}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0 text-gray-800">{{ evenement.titre }}</h1>
-        <div>
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+        <h1 class="h3 mb-2 text-gray-800">{{ evenement.titre }}</h1>
+        <div class="mb-2">
             <a href="{{ path('app_evenement_edit', {id: evenement.id}) }}" class="btn btn-warning btn-sm">
                 <i class="fas fa-edit"></i> Modifier
             </a>
@@ -17,48 +17,135 @@
     </div>
 
     <div class="row">
-        {# Colonne gauche : affiche + description #}
+        {# ===== Colonne gauche : affiche + description ===== #}
         <div class="col-lg-8 mb-4">
-            <div class="card shadow">
-                {{ include('evenement/_image.html.twig', {hauteur: '280px'}) }}
+            <div class="card shadow h-100">
+                {{ include('evenement/_image.html.twig', {hauteur: '300px'}) }}
                 <div class="card-body">
                     <span class="badge badge-primary mb-2">{{ evenement.categorie.nom }}</span>
-                    <p class="text-gray-800">{{ evenement.description|nl2br }}</p>
+                    {% if commence %}<span class="badge badge-secondary mb-2">Commencé / passé</span>{% endif %}
+                    <p class="text-gray-800 mb-0">{{ evenement.description|nl2br }}</p>
                 </div>
             </div>
         </div>
 
-        {# Colonne droite : informations pratiques + jauge #}
+        {# ===== Colonne droite : infos, jauge, inscription ===== #}
         <div class="col-lg-4 mb-4">
             <div class="card shadow mb-4">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Informations</h6>
-                </div>
                 <div class="card-body">
-                    <p><i class="far fa-calendar fa-fw text-primary"></i> <strong>Début :</strong> {{ evenement.dateDebut|date('d/m/Y à H:i') }}</p>
-                    <p><i class="far fa-calendar-check fa-fw text-primary"></i> <strong>Fin :</strong> {{ evenement.dateFin|date('d/m/Y à H:i') }}</p>
-                    <p><i class="fas fa-map-marker-alt fa-fw text-primary"></i> <strong>Lieu :</strong> {{ evenement.lieu }}</p>
-                    <p class="mb-0"><i class="fas fa-clock fa-fw text-primary"></i> <strong>Publié le :</strong> {{ evenement.createdAt|date('d/m/Y') }}</p>
+                    <p class="mb-2"><i class="far fa-calendar fa-fw text-primary"></i> <strong>Début :</strong> {{ evenement.dateDebut|date('d/m/Y à H:i') }}</p>
+                    <p class="mb-2"><i class="far fa-calendar-check fa-fw text-primary"></i> <strong>Fin :</strong> {{ evenement.dateFin|date('d/m/Y à H:i') }}</p>
+                    <p class="mb-2"><i class="fas fa-map-marker-alt fa-fw text-primary"></i> <strong>Lieu :</strong> {{ evenement.lieu }}</p>
+                    <p class="mb-0 small text-gray-600"><i class="fas fa-clock fa-fw"></i> Publié le {{ evenement.createdAt|date('d/m/Y') }}</p>
                 </div>
             </div>
 
-            <div class="card shadow">
+            {# Jauge : calculée par EvenementService #}
+            {% set pourcentage = evenement.capaciteMax > 0 ? (nbInscrits * 100 / evenement.capaciteMax)|round : 0 %}
+            <div class="card shadow mb-4 border-left-{{ complet ? 'danger' : 'success' }}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-xs font-weight-bold text-uppercase {{ complet ? 'text-danger' : 'text-success' }}">Places</span>
+                        {{ include('evenement/_badge_places.html.twig', {complet: complet, restantes: placesRestantes}) }}
+                    </div>
+                    <div class="h5 mb-2 font-weight-bold text-gray-800">{{ nbInscrits }} / {{ evenement.capaciteMax }} inscrits</div>
+                    <div class="progress" style="height: 10px;">
+                        <div class="progress-bar {{ complet ? 'bg-danger' : (pourcentage >= 75 ? 'bg-warning' : 'bg-success') }}"
+                             style="width: {{ pourcentage }}%"></div>
+                    </div>
+                    <div class="small text-gray-600 mt-1">Taux d'occupation : {{ pourcentage }} %</div>
+                </div>
+            </div>
+
+            {# Formulaire d'inscription : affiché seulement si l'événement accepte encore des participants #}
+            <div class="card shadow" id="inscription">
                 <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Places</h6>
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-user-plus"></i> S'inscrire</h6>
                 </div>
                 <div class="card-body">
-                    {% set pourcentage = evenement.capaciteMax > 0 ? (nbInscrits * 100 / evenement.capaciteMax)|round : 0 %}
-                    <p class="mb-1"><strong>{{ nbInscrits }}</strong> inscrit(s) sur <strong>{{ evenement.capaciteMax }}</strong></p>
-                    <div class="progress mb-3">
-                        <div class="progress-bar {{ complet ? 'bg-danger' : 'bg-success' }}" style="width: {{ pourcentage }}%">
-                            {{ pourcentage }}%
+                    {% if commence %}
+                        <div class="alert alert-secondary mb-0">
+                            <i class="fas fa-lock"></i> Les inscriptions sont fermées : l'événement a déjà commencé.
                         </div>
-                    </div>
-                    {{ include('evenement/_badge_places.html.twig', {complet: complet, restantes: placesRestantes}) }}
+                    {% elseif complet %}
+                        <div class="alert alert-danger mb-0">
+                            <i class="fas fa-ban"></i> <strong>Complet.</strong> La capacité maximale est atteinte.
+                        </div>
+                    {% else %}
+                        {{ form_start(form, {attr: {novalidate: 'novalidate'}, action: path('app_evenement_show', {id: evenement.id}) ~ '#inscription'}) }}
+                            {{ form_widget(form) }}
+                            <button type="submit" class="btn btn-success btn-block">
+                                <i class="fas fa-check"></i> Confirmer mon inscription
+                            </button>
+                        {{ form_end(form) }}
+                    {% endif %}
                 </div>
             </div>
         </div>
     </div>
 
-    {# Étape 8 : formulaire d'inscription + liste des inscrits #}
+    {# ===== Liste des inscrits (navigation OneToMany : evenement.inscriptions) ===== #}
+    {% set confirmees = evenement.inscriptions|filter(i => i.statut == constant('App\\Entity\\Inscription::STATUT_CONFIRME')) %}
+    {% set annulees = evenement.inscriptions|length - confirmees|length %}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-users"></i> Participants
+                <span class="badge badge-success ml-1">{{ confirmees|length }} confirmé(s)</span>
+                {% if annulees > 0 %}<span class="badge badge-secondary">{{ annulees }} annulé(s)</span>{% endif %}
+            </h6>
+        </div>
+        <div class="card-body">
+            {% if evenement.inscriptions is empty %}
+                <p class="text-center text-muted mb-0 py-3">
+                    <i class="fas fa-user-friends fa-2x d-block mb-2 text-gray-300"></i>
+                    Aucun participant pour le moment.
+                </p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Participant</th>
+                                <th>E-mail</th>
+                                <th>Date d'inscription</th>
+                                <th class="text-center">Statut</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for inscription in evenement.inscriptions %}
+                            {% set estAnnulee = inscription.statut == constant('App\\Entity\\Inscription::STATUT_ANNULE') %}
+                            <tr class="{{ estAnnulee ? 'text-gray-500' }}">
+                                <td class="align-middle">
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white mr-2 {{ estAnnulee ? 'bg-secondary' : 'bg-primary' }}"
+                                          style="width: 34px; height: 34px; font-weight: 700;">
+                                        {{ inscription.nomParticipant|first|upper }}
+                                    </span>
+                                    <span class="{{ estAnnulee ? '' : 'font-weight-bold text-gray-800' }}">{{ inscription.nomParticipant }}</span>
+                                </td>
+                                <td class="align-middle">{{ inscription.emailParticipant }}</td>
+                                <td class="align-middle">{{ inscription.dateInscription|date('d/m/Y à H:i') }}</td>
+                                <td class="align-middle text-center">
+                                    {% if estAnnulee %}
+                                        <span class="badge badge-secondary"><i class="fas fa-times"></i> Annulée</span>
+                                    {% else %}
+                                        <span class="badge badge-success"><i class="fas fa-check"></i> Confirmée</span>
+                                    {% endif %}
+                                </td>
+                                <td class="align-middle text-center">
+                                    {% if not estAnnulee %}
+                                        {{ include('inscription/_annuler_form.html.twig') }}
+                                    {% else %}
+                                        <span class="small">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
 {% endblock %}

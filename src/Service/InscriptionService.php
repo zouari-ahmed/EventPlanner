@@ -37,11 +37,24 @@ class InscriptionService
     }
 
     /**
+     * Les inscriptions sont fermées quand l'événement a déjà commencé.
+     */
+    public function estCommence(Evenement $evenement): bool
+    {
+        return $evenement->getDateDebut() <= new \DateTime();
+    }
+
+    /**
      * Exécute les validations, associe la date courante et persiste l'inscription.
      * Lance une exception avec un message clair si une règle n'est pas respectée.
      */
     public function enregistrerInscription(Inscription $inscription, Evenement $evenement): void
     {
+        // Règle 0 : on ne s'inscrit pas à un événement déjà commencé
+        if ($this->estCommence($evenement)) {
+            throw new \LogicException("Les inscriptions sont fermées : l'événement a déjà commencé.");
+        }
+
         // Règle 1 : contrôle de la jauge
         if (!$this->peutSinscrire($evenement)) {
             throw new \LogicException('Désolé, cet événement est complet.');

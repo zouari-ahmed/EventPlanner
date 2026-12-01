@@ -3,10 +3,13 @@
 namespace App\Controller;
 
 use App\Entity\Evenement;
+use App\Entity\Inscription;
 use App\Form\EvenementType;
+use App\Form\InscriptionType;
 use App\Repository\CategorieRepository;
 use App\Repository\EvenementRepository;
 use App\Service\EvenementService;
+use App\Service\InscriptionService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -80,20 +83,38 @@ final class EvenementController extends AbstractController
         ]);
     }
 
-    // READ ONE : fiche détaillée
-    #[Route('/{id}', name: 'app_evenement_show', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function show(int $id, EvenementRepository $evenementRepository): Response
+    // READ ONE : fiche détaillée + formulaire d'inscription (GET = affichage, POST = inscription)
+    #[Route('/{id}', name: 'app_evenement_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    public function show(int $id, Request $request, EvenementRepository $evenementRepository, InscriptionService $inscriptionService): Response
     {
         $evenement = $evenementRepository->find($id);
         if (!$evenement) {
             throw $this->createNotFoundException("L'événement #$id n'existe pas.");
         }
 
+        $inscription = new Inscription();
+        $form = $this->createForm(InscriptionType::class, $inscription);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            try {
+                // Toute la logique métier est dans le service (jauge, doublon, date, persistance)
+                $inscriptionService->enregistrerInscription($inscription, $evenement);
+                $this->addFlash('success', "Inscription confirmée pour {$inscription->getNomParticipant()} !");
+            } catch (\LogicException $e) {
+                $this->addFlash('danger', $e->getMessage());   // message clair venant du service
+            }
+
+            return $this->redirectToRoute('app_evenement_show', ['id' => $evenement->getId()]);
+        }
+
         return $this->render('evenement/show.html.twig', [
             'evenement' => $evenement,
+            'form' => $form,
             'nbInscrits' => $this->evenementService->getNombreInscriptions($evenement),
             'complet' => $this->evenementService->estComplet($evenement),
             'placesRestantes' => $this->evenementService->getPlacesRestantes($evenement),
+            'commence' => $inscriptionService->estCommence($evenement),
         ]);
     }
 

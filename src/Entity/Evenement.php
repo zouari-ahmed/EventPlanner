@@ -60,6 +60,7 @@ class Evenement
      * @var Collection<int, Inscription>
      */
     #[ORM\OneToMany(targetEntity: Inscription::class, mappedBy: 'evenement')]
+    #[ORM\OrderBy(['dateInscription' => 'DESC'])]   // liste triée : plus récentes d'abord
     private Collection $inscriptions;
 
     public function __construct()
