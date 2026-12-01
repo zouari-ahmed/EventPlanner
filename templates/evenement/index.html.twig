@@ -1,76 +1,113 @@
 {% extends 'base.html.twig' %}
+{% import 'partials/_macros.html.twig' as ui %}
 
 {% block title %}Catalogue des événements{% endblock %}
 
 {% block body %}
-    <div class="mb-4">
-        <h1 class="h3 mb-0 text-gray-800">Événements à venir</h1>
-        <p class="text-gray-600 mb-0">Découvrez les prochains événements de l'ISAAS et inscrivez-vous en ligne.</p>
+    {# ===== Bandeau "terminal" : titre, chiffres clés, recherche ===== #}
+    {% set placesLibres = stats|reduce((total, s) => total + s.restantes, 0) %}
+    <div class="ep-terminal mb-4">
+        <div class="ep-terminal-bar">
+            <span class="ep-dot r"></span><span class="ep-dot y"></span><span class="ep-dot g"></span>
+            <span class="font-mono small text-gray-500 ml-2">isaas@eventplanner:~</span>
+        </div>
+        <div class="ep-terminal-body">
+            <div class="ep-prompt mb-2">$ <span class="cmd">events --upcoming{{ categorieSelectionnee ? ' --cat="' ~ categorieSelectionnee.nom ~ '"' }}{{ motCle ? ' --search="' ~ motCle ~ '"' }}</span> <span class="ep-cursor"></span></div>
+            <h1 class="h2 mb-2">Événements à venir</h1>
+            <p class="mb-3" style="color:#cbd5e1;">Conférences, ateliers, compétitions et formations de l'ISAAS : trouvez votre prochain événement et inscrivez-vous en un clic.</p>
+            <div class="ep-stat mb-4">
+                <i class="fas fa-calendar-check text-cyan"></i> <strong>{{ evenements|length }}</strong> événement(s)
+                <span class="mx-2">·</span>
+                <i class="fas fa-chair text-cyan"></i> <strong>{{ placesLibres }}</strong> place(s) disponible(s)
+            </div>
+
+            {# BONUS : recherche par mot-clé (titre, lieu, description) #}
+            <form method="get" action="{{ path('app_evenement_index') }}" class="ep-search">
+                {% if categorieSelectionnee %}<input type="hidden" name="categorie" value="{{ categorieSelectionnee.id }}">{% endif %}
+                <div class="input-group">
+                    <input type="search" name="q" value="{{ motCle }}" class="form-control"
+                           placeholder="> rechercher : titre, lieu, description...">
+                    <div class="input-group-append">
+                        {% if motCle %}
+                            <a href="{{ path('app_evenement_index', categorieSelectionnee ? {categorie: categorieSelectionnee.id} : {}) }}" class="btn btn-clear" title="Effacer"><i class="fas fa-times"></i></a>
+                        {% endif %}
+                        <button class="btn" type="submit"><i class="fas fa-search"></i> Rechercher</button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
 
-    {# BONUS : recherche par mot-clé (titre, lieu, description) #}
-    <form method="get" action="{{ path('app_evenement_index') }}" class="mb-3">
-        {% if categorieSelectionnee %}<input type="hidden" name="categorie" value="{{ categorieSelectionnee.id }}">{% endif %}
-        <div class="input-group shadow-sm">
-            <input type="search" name="q" value="{{ motCle }}" class="form-control bg-white border-0"
-                   placeholder="Rechercher un événement par titre, lieu ou description...">
-            <div class="input-group-append">
-                <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Rechercher</button>
-                {% if motCle %}
-                    <a href="{{ path('app_evenement_index', categorieSelectionnee ? {categorie: categorieSelectionnee.id} : {}) }}" class="btn btn-light" title="Effacer"><i class="fas fa-times"></i></a>
-                {% endif %}
-            </div>
-        </div>
-    </form>
-
-    {# Filtre par catégorie : chaque bouton ajoute ?categorie=id à l'URL (et garde le mot-clé) #}
-    <div class="mb-4">
+    {# ===== Filtre par catégorie (puces colorées) : garde le mot-clé ===== #}
+    <div class="mb-3">
         <a href="{{ path('app_evenement_index', motCle ? {q: motCle} : {}) }}"
-           class="btn btn-sm mb-1 {{ categorieSelectionnee is null ? 'btn-primary' : 'btn-outline-primary' }}">
-            Toutes
+           class="ep-chip {{ categorieSelectionnee is null ? 'active' }}">
+            <i class="fas fa-th-large"></i> Toutes
         </a>
         {% for categorie in categories %}
             <a href="{{ path('app_evenement_index', motCle ? {categorie: categorie.id, q: motCle} : {categorie: categorie.id}) }}"
-               class="btn btn-sm mb-1 {{ categorieSelectionnee and categorieSelectionnee.id == categorie.id ? 'btn-primary' : 'btn-outline-primary' }}">
-                {{ categorie.nom }}
+               class="ep-chip {{ ui.cat_classe(categorie.nom) }} {{ categorieSelectionnee and categorieSelectionnee.id == categorie.id ? 'active' }}">
+                <i class="fas {{ ui.cat_icone(categorie.nom) }}"></i> {{ categorie.nom }}
             </a>
         {% endfor %}
     </div>
 
     {% if motCle %}
-        <p class="text-gray-600 mb-3"><i class="fas fa-search"></i> {{ evenements|length }} résultat(s) pour « <strong>{{ motCle }}</strong> »</p>
+        <p class="text-gray-600 mb-3 font-mono small">// {{ evenements|length }} résultat(s) pour « {{ motCle }} »</p>
     {% endif %}
 
+    {# ===== Grille de cartes ===== #}
     <div class="row">
         {% for evenement in evenements %}
             {% set s = stats[evenement.id] %}
+            {# Nombre de jours calendaires avant l'événement (J-7, Demain, Aujourd'hui) #}
+            {% set jours = ((evenement.dateDebut|date('Y-m-d')|date('U')) - ('today'|date('U'))) // 86400 %}
+            {% set remplissage = evenement.capaciteMax > 0 ? (s.inscrits * 100 / evenement.capaciteMax)|round : 0 %}
             <div class="col-xl-4 col-md-6 mb-4">
-                <div class="card shadow h-100">
-                    {{ include('evenement/_image.html.twig') }}
+                <div class="card shadow h-100 ep-event {{ ui.cat_classe(evenement.categorie.nom) }}">
+                    <div class="ep-event-media">
+                        <div class="ep-date">
+                            <div class="jour">{{ evenement.dateDebut|date('d') }}</div>
+                            <div class="mois">{{ ui.mois(evenement.dateDebut) }}</div>
+                        </div>
+                        <div class="ep-countdown {{ jours <= 3 ? 'urgent' }}">
+                            {{ jours <= 0 ? "Aujourd'hui" : (jours == 1 ? 'Demain' : 'J-' ~ jours) }}
+                        </div>
+                        {{ include('evenement/_image.html.twig', {hauteur: '190px'}) }}
+                    </div>
                     <div class="card-body d-flex flex-column">
                         <div class="mb-2">
-                            <span class="badge badge-primary">{{ evenement.categorie.nom }}</span>
+                            <span class="badge ep-cat-badge"><i class="fas {{ ui.cat_icone(evenement.categorie.nom) }}"></i> {{ evenement.categorie.nom }}</span>
                             {{ include('evenement/_badge_places.html.twig', {complet: s.complet, restantes: s.restantes}) }}
                         </div>
-                        <h5 class="font-weight-bold text-gray-800">{{ evenement.titre }}</h5>
-                        <p class="small text-gray-600 mb-1">
-                            <i class="far fa-calendar fa-fw"></i> {{ evenement.dateDebut|date('d/m/Y à H:i') }}
-                        </p>
-                        <p class="small text-gray-600">
-                            <i class="fas fa-map-marker-alt fa-fw"></i> {{ evenement.lieu }}
-                        </p>
-                        <p class="text-gray-700 small">{{ evenement.description|length > 100 ? evenement.description|slice(0, 100) ~ '...' : evenement.description }}</p>
-                        <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="btn btn-primary btn-sm mt-auto">
-                            <i class="fas fa-eye"></i> Voir le détail
-                        </a>
+                        <h5 class="font-weight-bold text-gray-900 mb-2">{{ evenement.titre }}</h5>
+                        <div class="ep-meta mb-1"><i class="far fa-clock fa-fw"></i> {{ evenement.dateDebut|date('H:i') }} → {{ evenement.dateFin|date('H:i') }}</div>
+                        <div class="ep-meta mb-3"><i class="fas fa-map-marker-alt fa-fw"></i> {{ evenement.lieu }}</div>
+                        <p class="text-gray-700 small mb-3">{{ evenement.description|length > 110 ? evenement.description|slice(0, 110) ~ '...' : evenement.description }}</p>
+
+                        <div class="mt-auto">
+                            <div class="d-flex justify-content-between ep-meta mb-1">
+                                <span>Remplissage</span><span>{{ s.inscrits }}/{{ evenement.capaciteMax }}</span>
+                            </div>
+                            <div class="progress ep-fill mb-3">
+                                <div class="progress-bar {{ s.complet ? 'bg-danger' : (remplissage >= 75 ? 'bg-warning' : 'bg-success') }}" style="width: {{ remplissage }}%"></div>
+                            </div>
+                            <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="btn btn-primary btn-block">
+                                {% if s.complet %}<i class="fas fa-eye"></i> Voir le détail{% else %}<i class="fas fa-arrow-right"></i> Voir et s'inscrire{% endif %}
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
         {% else %}
             <div class="col-12">
-                <div class="alert alert-info">
-                    <i class="fas fa-info-circle"></i>
-                    Aucun événement à venir{{ categorieSelectionnee ? ' dans la catégorie « ' ~ categorieSelectionnee.nom ~ ' »' }}{{ motCle ? ' pour la recherche « ' ~ motCle ~ ' »' }}.
+                <div class="card shadow">
+                    <div class="card-body text-center py-5">
+                        <i class="fas fa-calendar-times fa-3x text-gray-300 mb-3"></i>
+                        <p class="text-gray-600 mb-0">
+                            Aucun événement à venir{{ categorieSelectionnee ? ' dans la catégorie « ' ~ categorieSelectionnee.nom ~ ' »' }}{{ motCle ? ' pour la recherche « ' ~ motCle ~ ' »' }}.
+                        </p>
+                    </div>
                 </div>
             </div>
         {% endfor %}

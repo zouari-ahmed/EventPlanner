@@ -1,4 +1,5 @@
 {% extends 'base.html.twig' %}
+{% import 'partials/_macros.html.twig' as ui %}
 
 {# ESPACE ÉTUDIANT : fiche publique d'un événement + inscription.
    Aucune action d'administration ni donnée personnelle des autres participants. #}
@@ -19,20 +20,39 @@
             <div class="card shadow h-100">
                 {{ include('evenement/_image.html.twig', {hauteur: '320px'}) }}
                 <div class="card-body">
-                    <span class="badge badge-primary mb-2">{{ evenement.categorie.nom }}</span>
+                    <span class="badge ep-cat-badge {{ ui.cat_classe(evenement.categorie.nom) }} mb-2"><i class="fas {{ ui.cat_icone(evenement.categorie.nom) }}"></i> {{ evenement.categorie.nom }}</span>
                     {% if commence %}<span class="badge badge-secondary mb-2">Commencé / passé</span>{% endif %}
                     <p class="text-gray-800 mb-0">{{ evenement.description|nl2br }}</p>
                 </div>
             </div>
         </div>
 
-        {# ===== Colonne droite : infos, jauge, inscription ===== #}
+        {# ===== Colonne droite : compte à rebours, infos, jauge, inscription ===== #}
         <div class="col-lg-4 mb-4">
+            {# Compte à rebours en direct (JavaScript, mis à jour chaque seconde) #}
+            {% if not commence %}
+                <div class="card shadow mb-4 ep-timer" id="compte-a-rebours" data-debut="{{ evenement.dateDebut|date('c') }}">
+                    <div class="card-body">
+                        <div class="label mb-2"><i class="fas fa-hourglass-half"></i> Commence dans</div>
+                        <div class="row no-gutters text-center">
+                            <div class="col px-1"><div class="box"><div class="num" data-unite="j">--</div><div class="unit">jours</div></div></div>
+                            <div class="col px-1"><div class="box"><div class="num" data-unite="h">--</div><div class="unit">heures</div></div></div>
+                            <div class="col px-1"><div class="box"><div class="num" data-unite="m">--</div><div class="unit">min</div></div></div>
+                            <div class="col px-1"><div class="box"><div class="num" data-unite="s">--</div><div class="unit">sec</div></div></div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
             <div class="card shadow mb-4">
                 <div class="card-body">
-                    <p class="mb-2"><i class="far fa-calendar fa-fw text-primary"></i> <strong>Début :</strong> {{ evenement.dateDebut|date('d/m/Y à H:i') }}</p>
-                    <p class="mb-2"><i class="far fa-calendar-check fa-fw text-primary"></i> <strong>Fin :</strong> {{ evenement.dateFin|date('d/m/Y à H:i') }}</p>
-                    <p class="mb-0"><i class="fas fa-map-marker-alt fa-fw text-primary"></i> <strong>Lieu :</strong> {{ evenement.lieu }}</p>
+                    <p class="mb-2"><i class="far fa-calendar fa-fw text-primary"></i> <strong>Début :</strong> <span class="font-mono">{{ evenement.dateDebut|date('d/m/Y H:i') }}</span></p>
+                    <p class="mb-2"><i class="far fa-calendar-check fa-fw text-primary"></i> <strong>Fin :</strong> <span class="font-mono">{{ evenement.dateFin|date('d/m/Y H:i') }}</span></p>
+                    <p class="mb-3"><i class="fas fa-map-marker-alt fa-fw text-primary"></i> <strong>Lieu :</strong> {{ evenement.lieu }}</p>
+                    {# Fichier .ics : ajoute l'événement à Google Agenda, Outlook ou au téléphone #}
+                    <a href="{{ path('app_evenement_agenda', {id: evenement.id}) }}" class="btn btn-outline-primary btn-block btn-sm">
+                        <i class="far fa-calendar-plus"></i> Ajouter à mon agenda
+                    </a>
                 </div>
             </div>
 
@@ -78,4 +98,28 @@
             </div>
         </div>
     </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        // Compte à rebours : calcule le temps restant avant la date de début, chaque seconde
+        (function () {
+            var bloc = document.getElementById('compte-a-rebours');
+            if (!bloc) { return; }
+            var debut = new Date(bloc.dataset.debut).getTime();
+
+            function deuxChiffres(n) { return n < 10 ? '0' + n : n; }
+
+            function actualiser() {
+                var reste = Math.max(0, Math.floor((debut - Date.now()) / 1000));
+                bloc.querySelector('[data-unite="j"]').textContent = Math.floor(reste / 86400);
+                bloc.querySelector('[data-unite="h"]').textContent = deuxChiffres(Math.floor(reste % 86400 / 3600));
+                bloc.querySelector('[data-unite="m"]').textContent = deuxChiffres(Math.floor(reste % 3600 / 60));
+                bloc.querySelector('[data-unite="s"]').textContent = deuxChiffres(reste % 60);
+            }
+
+            actualiser();
+            setInterval(actualiser, 1000);
+        })();
+    </script>
 {% endblock %}

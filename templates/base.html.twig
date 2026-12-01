@@ -7,8 +7,10 @@
 
     {# Styles du thème SB Admin 2, chargés depuis public/ avec asset() #}
     <link rel="stylesheet" href="{{ asset('sb-admin-2/vendor/fontawesome-free/css/all.min.css') }}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800|JetBrains+Mono:400,600,700,800">
     <link rel="stylesheet" href="{{ asset('sb-admin-2/css/sb-admin-2.min.css') }}">
+    {# Notre thème "Tech / Étudiants" par-dessus SB Admin 2 #}
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     {% block stylesheets %}{% endblock %}
 </head>
 

@@ -53,6 +53,45 @@ final class EvenementController extends AbstractController
         ]);
     }
 
+    // AGENDA : fichier .ics (format iCalendar) pour ajouter l'événement à Google Agenda, Outlook, téléphone...
+    #[Route('/evenements/{id}/agenda.ics', name: 'app_evenement_agenda', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function agenda(int $id, EvenementRepository $evenementRepository): Response
+    {
+        $evenement = $evenementRepository->find($id);
+        if (!$evenement) {
+            throw $this->createNotFoundException("L'événement #$id n'existe pas.");
+        }
+
+        // Les dates sont converties en UTC (format iCalendar : 20261208T090000Z)
+        $utc = new \DateTimeZone('UTC');
+        $formater = fn (\DateTimeInterface $d) => \DateTimeImmutable::createFromInterface($d)->setTimezone($utc)->format('Ymd\THis\Z');
+
+        // Échappement des caractères spéciaux du format iCalendar
+        $texte = fn (?string $t) => str_replace(['\\', ';', ',', "\r\n", "\n"], ['\\\\', '\;', '\,', '\n', '\n'], (string) $t);
+
+        $lignes = [
+            'BEGIN:VCALENDAR',
+            'VERSION:2.0',
+            'PRODID:-//ISAAS//EventPlanner//FR',
+            'METHOD:PUBLISH',
+            'BEGIN:VEVENT',
+            'UID:evenement-' . $evenement->getId() . '@eventplanner.isaas.tn',
+            'DTSTAMP:' . $formater(new \DateTimeImmutable()),
+            'DTSTART:' . $formater($evenement->getDateDebut()),
+            'DTEND:' . $formater($evenement->getDateFin()),
+            'SUMMARY:' . $texte($evenement->getTitre()),
+            'DESCRIPTION:' . $texte($evenement->getDescription()),
+            'LOCATION:' . $texte($evenement->getLieu()),
+            'END:VEVENT',
+            'END:VCALENDAR',
+        ];
+
+        return new Response(implode("\r\n", $lignes) . "\r\n", 200, [
+            'Content-Type' => 'text/calendar; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="evenement-' . $evenement->getId() . '.ics"',
+        ]);
+    }
+
     // ================= ADMINISTRATION =================
 
     // GESTION : tableau de TOUS les événements (passés et à venir)

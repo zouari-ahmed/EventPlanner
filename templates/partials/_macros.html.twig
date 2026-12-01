@@ -1,0 +1,24 @@
+{# Macros d'interface : couleur et icône selon le nom de la catégorie #}
+
+{% macro cat_classe(nom) -%}
+    {%- set n = nom|lower -%}
+    {%- if n starts with 'conf' -%}cat-conference
+    {%- elseif n starts with 'atel' -%}cat-atelier
+    {%- elseif n starts with 'comp' -%}cat-competition
+    {%- elseif n starts with 'form' -%}cat-formation
+    {%- else -%}cat-autre{%- endif -%}
+{%- endmacro %}
+
+{% macro cat_icone(nom) -%}
+    {%- set n = nom|lower -%}
+    {%- if n starts with 'conf' -%}fa-microphone-alt
+    {%- elseif n starts with 'atel' -%}fa-laptop-code
+    {%- elseif n starts with 'comp' -%}fa-trophy
+    {%- elseif n starts with 'form' -%}fa-graduation-cap
+    {%- else -%}fa-tag{%- endif -%}
+{%- endmacro %}
+
+{# Mois abrégé en français #}
+{% macro mois(date) -%}
+    {{- ['janv', 'févr', 'mars', 'avr', 'mai', 'juin', 'juil', 'août', 'sept', 'oct', 'nov', 'déc'][date|date('n') - 1] -}}
+{%- endmacro %}
