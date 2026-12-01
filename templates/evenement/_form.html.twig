@@ -21,3 +21,17 @@
         <i class="fas fa-arrow-left"></i> Retour
     </a>
 {{ form_end(form) }}
+
+{# Champ fichier Bootstrap 4 : bouton en français + affichage du nom du fichier choisi #}
+<script>
+    document.querySelectorAll('.custom-file-input').forEach(function (input) {
+        var label = input.nextElementSibling;
+        label.setAttribute('data-browse', 'Parcourir');
+        if (!label.textContent.trim()) {
+            label.textContent = 'Aucun fichier choisi';
+        }
+        input.addEventListener('change', function () {
+            label.textContent = input.files.length ? input.files[0].name : 'Aucun fichier choisi';
+        });
+    });
+</script>
