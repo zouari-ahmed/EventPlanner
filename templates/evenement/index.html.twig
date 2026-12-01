@@ -10,19 +10,38 @@
         </a>
     </div>
 
-    {# Filtre par catégorie : chaque bouton ajoute ?categorie=id à l'URL #}
+    {# BONUS : recherche par mot-clé (titre, lieu, description) #}
+    <form method="get" action="{{ path('app_evenement_index') }}" class="mb-3">
+        {% if categorieSelectionnee %}<input type="hidden" name="categorie" value="{{ categorieSelectionnee.id }}">{% endif %}
+        <div class="input-group shadow-sm">
+            <input type="search" name="q" value="{{ motCle }}" class="form-control bg-white border-0"
+                   placeholder="Rechercher un événement par titre, lieu ou description...">
+            <div class="input-group-append">
+                <button class="btn btn-primary" type="submit"><i class="fas fa-search"></i> Rechercher</button>
+                {% if motCle %}
+                    <a href="{{ path('app_evenement_index', categorieSelectionnee ? {categorie: categorieSelectionnee.id} : {}) }}" class="btn btn-light" title="Effacer"><i class="fas fa-times"></i></a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    {# Filtre par catégorie : chaque bouton ajoute ?categorie=id à l'URL (et garde le mot-clé) #}
     <div class="mb-4">
-        <a href="{{ path('app_evenement_index') }}"
+        <a href="{{ path('app_evenement_index', motCle ? {q: motCle} : {}) }}"
            class="btn btn-sm mb-1 {{ categorieSelectionnee is null ? 'btn-primary' : 'btn-outline-primary' }}">
             Toutes
         </a>
         {% for categorie in categories %}
-            <a href="{{ path('app_evenement_index', {categorie: categorie.id}) }}"
+            <a href="{{ path('app_evenement_index', motCle ? {categorie: categorie.id, q: motCle} : {categorie: categorie.id}) }}"
                class="btn btn-sm mb-1 {{ categorieSelectionnee and categorieSelectionnee.id == categorie.id ? 'btn-primary' : 'btn-outline-primary' }}">
                 {{ categorie.nom }}
             </a>
         {% endfor %}
     </div>
+
+    {% if motCle %}
+        <p class="text-gray-600 mb-3"><i class="fas fa-search"></i> {{ evenements|length }} résultat(s) pour « <strong>{{ motCle }}</strong> »</p>
+    {% endif %}
 
     <div class="row">
         {% for evenement in evenements %}
@@ -53,7 +72,7 @@
             <div class="col-12">
                 <div class="alert alert-info">
                     <i class="fas fa-info-circle"></i>
-                    Aucun événement à venir{{ categorieSelectionnee ? ' dans la catégorie « ' ~ categorieSelectionnee.nom ~ ' »' }}.
+                    Aucun événement à venir{{ categorieSelectionnee ? ' dans la catégorie « ' ~ categorieSelectionnee.nom ~ ' »' }}{{ motCle ? ' pour la recherche « ' ~ motCle ~ ' »' }}.
                 </div>
             </div>
         {% endfor %}

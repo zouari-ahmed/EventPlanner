@@ -94,6 +94,11 @@
                 <span class="badge badge-success ml-1">{{ confirmees|length }} confirmé(s)</span>
                 {% if annulees > 0 %}<span class="badge badge-secondary">{{ annulees }} annulé(s)</span>{% endif %}
             </h6>
+            {% if evenement.inscriptions is not empty %}
+                <a href="{{ path('app_inscription_export', {id: evenement.id}) }}" class="btn btn-success btn-sm">
+                    <i class="fas fa-file-csv"></i> Exporter en CSV
+                </a>
+            {% endif %}
         </div>
         <div class="card-body">
             {% if evenement.inscriptions is empty %}

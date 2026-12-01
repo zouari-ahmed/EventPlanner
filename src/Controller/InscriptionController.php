@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Repository\EvenementRepository;
 use App\Repository\InscriptionRepository;
 use App\Service\InscriptionService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -12,6 +13,40 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/inscriptions')]
 final class InscriptionController extends AbstractController
 {
+    // BONUS : export CSV de la liste des participants d'un événement (ouvrable dans Excel)
+    #[Route('/evenement/{id}/export', name: 'app_inscription_export', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function export(int $id, EvenementRepository $evenementRepository): Response
+    {
+        $evenement = $evenementRepository->find($id);
+        if (!$evenement) {
+            throw $this->createNotFoundException("L'événement #$id n'existe pas.");
+        }
+
+        $flux = fopen('php://temp', 'r+');
+        fwrite($flux, "\xEF\xBB\xBF");   // BOM UTF-8 : Excel affiche correctement les accents
+        fputcsv($flux, ['Nom', 'E-mail', "Date d'inscription", 'Statut'], ';');
+
+        foreach ($evenement->getInscriptions() as $inscription) {
+            fputcsv($flux, [
+                $inscription->getNomParticipant(),
+                $inscription->getEmailParticipant(),
+                $inscription->getDateInscription()->format('d/m/Y H:i'),
+                $inscription->getStatut(),
+            ], ';');
+        }
+
+        rewind($flux);
+        $contenu = stream_get_contents($flux);
+        fclose($flux);
+
+        $nomFichier = 'inscrits-evenement-' . $evenement->getId() . '.csv';
+
+        return new Response($contenu, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . $nomFichier . '"',
+        ]);
+    }
+
     // Annulation d'une inscription (POST + CSRF) : le statut passe à ANNULE, la place est libérée
     #[Route('/{id}/annuler', name: 'app_inscription_annuler', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function annuler(int $id, Request $request, InscriptionRepository $inscriptionRepository, InscriptionService $inscriptionService): Response

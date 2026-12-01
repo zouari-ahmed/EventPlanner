@@ -33,8 +33,11 @@ final class EvenementController extends AbstractController
     {
         $categorieId = $request->query->getInt('categorie');   // 0 si absent de l'URL
         $categorieSelectionnee = $categorieId ? $categorieRepository->find($categorieId) : null;
+        $motCle = trim($request->query->getString('q'));      // BONUS : ?q=symfony
 
-        if ($categorieSelectionnee) {
+        if ($motCle !== '') {
+            $evenements = $this->evenementService->rechercherEvenements($motCle, $categorieSelectionnee);
+        } elseif ($categorieSelectionnee) {
             $evenements = $this->evenementService->getEvenementsParCategorie($categorieSelectionnee);
         } else {
             $evenements = $this->evenementService->getEvenementsAVenir();
@@ -45,6 +48,7 @@ final class EvenementController extends AbstractController
             'stats' => $this->calculerStats($evenements),
             'categories' => $categorieRepository->findBy([], ['nom' => 'ASC']),
             'categorieSelectionnee' => $categorieSelectionnee,
+            'motCle' => $motCle,
         ]);
     }
 

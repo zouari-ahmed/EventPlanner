@@ -1,19 +1,159 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Accueil{% endblock %}
+{% block title %}Tableau de bord{% endblock %}
 
 {% block body %}
-    <h1 class="h3 mb-4 text-gray-800">Bienvenue sur EventPlanner</h1>
-
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary">
-                <i class="fas fa-info-circle"></i> Présentation
-            </h6>
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+        <div>
+            <h1 class="h3 mb-0 text-gray-800">Tableau de bord</h1>
+            <p class="text-gray-600 mb-0">Vue d'ensemble des événements et inscriptions de l'ISAAS</p>
         </div>
-        <div class="card-body">
-            Plateforme de l'ISAAS pour publier, consulter et gérer les événements
-            (conférences, ateliers, compétitions...) et les inscriptions des étudiants.
+        <a href="{{ path('app_evenement_new') }}" class="btn btn-primary btn-sm shadow-sm mt-2">
+            <i class="fas fa-plus fa-sm"></i> Publier un événement
+        </a>
+    </div>
+
+    {# ===== 4 cartes de chiffres clés ===== #}
+    {% set cartes = [
+        {titre: 'Événements', valeur: chiffres.nbEvenements, icone: 'fa-calendar-alt', couleur: 'primary', lien: path('app_evenement_gestion')},
+        {titre: 'À venir', valeur: chiffres.nbAVenir, icone: 'fa-hourglass-half', couleur: 'info', lien: path('app_evenement_index')},
+        {titre: 'Inscriptions confirmées', valeur: chiffres.nbInscriptions, icone: 'fa-user-check', couleur: 'success', lien: path('app_evenement_gestion')},
+        {titre: 'Catégories', valeur: chiffres.nbCategories, icone: 'fa-tags', couleur: 'warning', lien: path('app_categorie_index')},
+    ] %}
+    <div class="row">
+        {% for carte in cartes %}
+            <div class="col-xl-3 col-md-6 mb-4">
+                <a href="{{ carte.lien }}" class="text-decoration-none">
+                    <div class="card border-left-{{ carte.couleur }} shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-{{ carte.couleur }} text-uppercase mb-1">{{ carte.titre }}</div>
+                                    <div class="h4 mb-0 font-weight-bold text-gray-800">{{ carte.valeur }}</div>
+                                </div>
+                                <div class="col-auto"><i class="fas {{ carte.icone }} fa-2x text-gray-300"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="row">
+        {# ===== Graphique : taux d'occupation moyen par catégorie ===== #}
+        <div class="col-xl-7 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-bar"></i> Taux d'occupation moyen par catégorie</h6>
+                </div>
+                <div class="card-body">
+                    <div style="height: 300px;"><canvas id="graphiqueOccupation"></canvas></div>
+                </div>
+            </div>
+        </div>
+
+        {# ===== Prochains événements ===== #}
+        <div class="col-xl-5 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-bolt"></i> Prochains événements</h6>
+                    <a href="{{ path('app_evenement_index') }}" class="small">Tout voir &rarr;</a>
+                </div>
+                <div class="card-body">
+                    {% for evenement in prochains %}
+                        <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="d-flex align-items-center text-decoration-none py-2 {{ not loop.last ? 'border-bottom' }}">
+                            <div class="text-center bg-primary text-white rounded mr-3 py-1" style="min-width: 54px;">
+                                <div class="h5 mb-0 font-weight-bold">{{ evenement.dateDebut|date('d') }}</div>
+                                <div class="small text-uppercase">{{ evenement.dateDebut|date('m/y') }}</div>
+                            </div>
+                            <div class="flex-grow-1">
+                                <div class="font-weight-bold text-gray-800">{{ evenement.titre }}</div>
+                                <div class="small text-gray-600">
+                                    <i class="fas fa-map-marker-alt"></i> {{ evenement.lieu }}
+                                </div>
+                                {{ include('evenement/_badge_places.html.twig', {complet: stats[evenement.id].complet, restantes: stats[evenement.id].restantes}) }}
+                            </div>
+                        </a>
+                    {% else %}
+                        <p class="text-muted mb-0">Aucun événement à venir.</p>
+                    {% endfor %}
+                </div>
+            </div>
         </div>
     </div>
+
+    {# ===== Détail par catégorie ===== #}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-table"></i> Détail par catégorie</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Catégorie</th>
+                            <th class="text-center">Événements</th>
+                            <th class="text-center">Inscrits / Capacité</th>
+                            <th class="text-center">Complets</th>
+                            <th style="width: 35%;">Taux d'occupation moyen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for ligne in parCategorie %}
+                        {% set couleur = ligne.tauxMoyen >= 100 ? 'danger' : (ligne.tauxMoyen >= 75 ? 'warning' : 'success') %}
+                        <tr>
+                            <td class="font-weight-bold text-gray-800">{{ ligne.categorie.nom }}</td>
+                            <td class="text-center">{{ ligne.nbEvenements }}</td>
+                            <td class="text-center">{{ ligne.inscrits }} / {{ ligne.capacite }}</td>
+                            <td class="text-center">
+                                {% if ligne.complets > 0 %}<span class="badge badge-danger">{{ ligne.complets }}</span>{% else %}0{% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="progress flex-grow-1 mr-2" style="height: 8px;">
+                                        <div class="progress-bar bg-{{ couleur }}" style="width: {{ min(ligne.tauxMoyen, 100) }}%"></div>
+                                    </div>
+                                    <span class="small font-weight-bold" style="min-width: 48px;">{{ ligne.tauxMoyen }} %</span>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('sb-admin-2/vendor/chart.js/Chart.min.js') }}"></script>
+    <script>
+        // Données envoyées par le contrôleur (StatistiqueService), converties en JSON par Twig
+        var libelles = {{ parCategorie|map(l => l.categorie.nom)|json_encode|raw }};
+        var taux = {{ parCategorie|map(l => l.tauxMoyen)|json_encode|raw }};
+
+        new Chart(document.getElementById('graphiqueOccupation'), {
+            type: 'bar',
+            data: {
+                labels: libelles,
+                datasets: [{
+                    label: "Taux d'occupation moyen (%)",
+                    data: taux,
+                    backgroundColor: taux.map(function (t) { return t >= 100 ? '#e74a3b' : (t >= 75 ? '#f6c23e' : '#4e73df'); }),
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                legend: { display: false },
+                scales: {
+                    yAxes: [{ ticks: { beginAtZero: true, max: 100, callback: function (v) { return v + ' %'; } } }],
+                    xAxes: [{ gridLines: { display: false } }]
+                },
+                tooltips: { callbacks: { label: function (item) { return item.yLabel + ' %'; } } }
+            }
+        });
+    </script>
 {% endblock %}

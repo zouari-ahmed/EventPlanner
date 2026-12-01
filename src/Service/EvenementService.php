@@ -65,6 +65,39 @@ class EvenementService
     }
 
     /**
+     * BONUS - Recherche multi-critères : mot-clé dans le titre, le lieu ou la description
+     * (événements à venir), avec filtre de catégorie optionnel.
+     */
+    public function rechercherEvenements(string $motCle, ?Categorie $categorie = null): array
+    {
+        $qb = $this->evenementRepository->createQueryBuilder('e')
+            ->andWhere('e.dateDebut >= :now')
+            ->andWhere('e.titre LIKE :mot OR e.lieu LIKE :mot OR e.description LIKE :mot')
+            ->setParameter('now', new \DateTime())
+            ->setParameter('mot', '%' . $motCle . '%')
+            ->orderBy('e.dateDebut', 'ASC');
+
+        if ($categorie) {
+            $qb->andWhere('e.categorie = :categorie')
+               ->setParameter('categorie', $categorie);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Taux d'occupation d'un événement en % (inscrits confirmés / capacité).
+     */
+    public function getTauxOccupation(Evenement $evenement): float
+    {
+        if ($evenement->getCapaciteMax() <= 0) {
+            return 0;
+        }
+
+        return round($this->getNombreInscriptions($evenement) * 100 / $evenement->getCapaciteMax(), 1);
+    }
+
+    /**
      * Places restantes (utile pour l'affichage).
      */
     public function getPlacesRestantes(Evenement $evenement): int
