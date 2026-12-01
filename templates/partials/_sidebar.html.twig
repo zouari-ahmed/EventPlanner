@@ -19,7 +19,8 @@
         </a>
     </li>
 
-    {# ===== ADMINISTRATION (toutes les URL commencent par /admin) ===== #}
+    {# ===== ADMINISTRATION : visible uniquement par l'administrateur connecté ===== #}
+    {% if is_granted('ROLE_ADMIN') %}
     <hr class="sidebar-divider">
     <div class="sidebar-heading">Administration</div>
 
@@ -40,6 +41,14 @@
             <i class="fas fa-fw fa-tags"></i><span>Catégories</span>
         </a>
     </li>
+    {% else %}
+    <hr class="sidebar-divider">
+    <li class="nav-item {{ route == 'app_login' ? 'active' }}">
+        <a class="nav-link" href="{{ path('app_login') }}">
+            <i class="fas fa-fw fa-user-shield"></i><span>Connexion administrateur</span>
+        </a>
+    </li>
+    {% endif %}
 
     <hr class="sidebar-divider d-none d-md-block">
     <div class="text-center d-none d-md-inline">

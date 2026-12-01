@@ -23,5 +23,18 @@
                 <i class="far fa-clock mr-1"></i> {{ "now"|date("d/m/Y") }}
             </span>
         </li>
+
+        {# Utilisateur connecté (app.user) : nom + bouton de déconnexion #}
+        {% if app.user %}
+            <div class="topbar-divider d-none d-sm-block"></div>
+            <li class="nav-item d-flex align-items-center">
+                <span class="mr-2 d-none d-lg-inline text-gray-700 small">
+                    <i class="fas fa-user-circle"></i> {{ app.user.userIdentifier }}
+                </span>
+                <a href="{{ path('app_logout') }}" class="btn btn-outline-danger btn-sm" title="Déconnexion">
+                    <i class="fas fa-sign-out-alt"></i> Déconnexion
+                </a>
+            </li>
+        {% endif %}
     </ul>
 </nav>

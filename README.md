@@ -76,15 +76,24 @@ Ouvrir ensuite http://127.0.0.1:8000
 | | `/admin/evenements/{id}` : liste des inscrits, annulation, export CSV |
 | | `/admin/categories` : gestion des catégories |
 
-Le sujet n'impose pas d'authentification. Toutes les pages d'administration étant regroupées sous `/admin`,
-une seule règle du composant Security suffirait à les protéger :
-`access_control: - { path: ^/admin, roles: ROLE_ADMIN }`.
+L'espace étudiant est public. L'administration est protégée par le composant **Security** :
+toutes ses pages sont regroupées sous `/admin`, et une seule règle les réserve à l'administrateur :
+`access_control: - { path: ^/admin, roles: ROLE_ADMIN }` (`config/packages/security.yaml`).
+
+**Compte administrateur de démonstration** — page `/login` :
+
+| Identifiant | Mot de passe |
+|---|---|
+| `admin` | `Isaas@2026` |
+
+Le mot de passe est stocké haché (bcrypt). Pour le changer : `php bin/console security:hash-password`,
+puis remplacer la valeur `password` dans `security.yaml`.
 
 ## Architecture
 
 ```
 src/
-├── Controller/   HomeController, CategorieController, EvenementController, InscriptionController
+├── Controller/   HomeController, CategorieController, EvenementController, InscriptionController, SecurityController
 ├── Entity/       Categorie, Evenement, Inscription
 ├── Form/         CategorieType, EvenementType, InscriptionType
 ├── Repository/   un repository par entité (généré par make:entity)
