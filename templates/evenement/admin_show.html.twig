@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+
+{# ADMINISTRATION : fiche d'un événement + gestion des inscrits #}
+
+{% block title %}Administration - {{ evenement.titre }}{% endblock %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+        <div class="mb-2">
+            <div class="small text-gray-600"><a href="{{ path('app_evenement_gestion') }}">Événements</a> / Détail</div>
+            <h1 class="h3 mb-0 text-gray-800">{{ evenement.titre }}</h1>
+        </div>
+        <div class="mb-2">
+            <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="btn btn-info btn-sm" target="_blank">
+                <i class="fas fa-external-link-alt"></i> Page étudiant
+            </a>
+            <a href="{{ path('app_evenement_edit', {id: evenement.id}) }}" class="btn btn-warning btn-sm">
+                <i class="fas fa-edit"></i> Modifier
+            </a>
+            {{ include('evenement/_delete_form.html.twig', {texte: 'Supprimer'}) }}
+        </div>
+    </div>
+
+    {# ===== Résumé de l'événement ===== #}
+    <div class="row">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card shadow h-100 overflow-hidden">
+                {{ include('evenement/_image.html.twig', {hauteur: '100%', classe: 'w-100'}) }}
+            </div>
+        </div>
+        <div class="col-xl-5 col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-body">
+                    <span class="badge badge-primary mb-2">{{ evenement.categorie.nom }}</span>
+                    {% if evenement.dateDebut < date() %}<span class="badge badge-secondary mb-2">Passé</span>{% endif %}
+                    <p class="mb-1"><i class="far fa-calendar fa-fw text-primary"></i> {{ evenement.dateDebut|date('d/m/Y H:i') }} → {{ evenement.dateFin|date('d/m/Y H:i') }}</p>
+                    <p class="mb-1"><i class="fas fa-map-marker-alt fa-fw text-primary"></i> {{ evenement.lieu }}</p>
+                    <p class="mb-0 small text-gray-600"><i class="fas fa-clock fa-fw"></i> Publié le {{ evenement.createdAt|date('d/m/Y à H:i') }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-4 mb-4">
+            <div class="card shadow h-100 border-left-{{ complet ? 'danger' : 'success' }}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="text-xs font-weight-bold text-uppercase {{ complet ? 'text-danger' : 'text-success' }}">Remplissage</span>
+                        {{ include('evenement/_badge_places.html.twig', {complet: complet, restantes: placesRestantes}) }}
+                    </div>
+                    <div class="h4 mb-2 font-weight-bold text-gray-800">{{ nbInscrits }} / {{ evenement.capaciteMax }}</div>
+                    <div class="progress mb-1" style="height: 10px;">
+                        <div class="progress-bar {{ complet ? 'bg-danger' : (taux >= 75 ? 'bg-warning' : 'bg-success') }}"
+                             style="width: {{ min(taux, 100) }}%"></div>
+                    </div>
+                    <div class="small text-gray-600">Taux d'occupation : {{ taux }} %</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {# ===== Liste des inscrits (navigation OneToMany : evenement.inscriptions) ===== #}
+    {% set confirmees = evenement.inscriptions|filter(i => i.statut == constant('App\\Entity\\Inscription::STATUT_CONFIRME')) %}
+    {% set annulees = evenement.inscriptions|length - confirmees|length %}
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center flex-wrap">
+            <h6 class="m-0 font-weight-bold text-primary">
+                <i class="fas fa-users"></i> Liste des inscrits
+                <span class="badge badge-success ml-1">{{ confirmees|length }} confirmé(s)</span>
+                {% if annulees > 0 %}<span class="badge badge-secondary">{{ annulees }} annulé(s)</span>{% endif %}
+            </h6>
+            {% if evenement.inscriptions is not empty %}
+                <a href="{{ path('app_inscription_export', {id: evenement.id}) }}" class="btn btn-success btn-sm">
+                    <i class="fas fa-file-csv"></i> Exporter en CSV
+                </a>
+            {% endif %}
+        </div>
+        <div class="card-body">
+            {% if evenement.inscriptions is empty %}
+                <p class="text-center text-muted mb-0 py-3">
+                    <i class="fas fa-user-friends fa-2x d-block mb-2 text-gray-300"></i>
+                    Aucun participant pour le moment.
+                </p>
+            {% else %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Participant</th>
+                                <th>E-mail</th>
+                                <th>Date d'inscription</th>
+                                <th class="text-center">Statut</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for inscription in evenement.inscriptions %}
+                            {% set estAnnulee = inscription.statut == constant('App\\Entity\\Inscription::STATUT_ANNULE') %}
+                            <tr class="{{ estAnnulee ? 'text-gray-500' }}">
+                                <td class="align-middle">
+                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white mr-2 {{ estAnnulee ? 'bg-secondary' : 'bg-primary' }}"
+                                          style="width: 34px; height: 34px; font-weight: 700;">
+                                        {{ inscription.nomParticipant|first|upper }}
+                                    </span>
+                                    <span class="{{ estAnnulee ? '' : 'font-weight-bold text-gray-800' }}">{{ inscription.nomParticipant }}</span>
+                                </td>
+                                <td class="align-middle">{{ inscription.emailParticipant }}</td>
+                                <td class="align-middle">{{ inscription.dateInscription|date('d/m/Y à H:i') }}</td>
+                                <td class="align-middle text-center">
+                                    {% if estAnnulee %}
+                                        <span class="badge badge-secondary"><i class="fas fa-times"></i> Annulée</span>
+                                    {% else %}
+                                        <span class="badge badge-success"><i class="fas fa-check"></i> Confirmée</span>
+                                    {% endif %}
+                                </td>
+                                <td class="align-middle text-center">
+                                    {% if not estAnnulee %}
+                                        {{ include('inscription/_annuler_form.html.twig') }}
+                                    {% else %}
+                                        <span class="small">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

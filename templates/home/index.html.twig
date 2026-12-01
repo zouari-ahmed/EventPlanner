@@ -5,7 +5,7 @@
 {% block body %}
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
         <div>
-            <h1 class="h3 mb-0 text-gray-800">Tableau de bord</h1>
+            <h1 class="h3 mb-0 text-gray-800">Tableau de bord — Administration</h1>
             <p class="text-gray-600 mb-0">Vue d'ensemble des événements et inscriptions de l'ISAAS</p>
         </div>
         <a href="{{ path('app_evenement_new') }}" class="btn btn-primary btn-sm shadow-sm mt-2">
@@ -58,11 +58,11 @@
             <div class="card shadow h-100">
                 <div class="card-header py-3 d-flex justify-content-between align-items-center">
                     <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-bolt"></i> Prochains événements</h6>
-                    <a href="{{ path('app_evenement_index') }}" class="small">Tout voir &rarr;</a>
+                    <a href="{{ path('app_evenement_gestion') }}" class="small">Tout voir &rarr;</a>
                 </div>
                 <div class="card-body">
                     {% for evenement in prochains %}
-                        <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="d-flex align-items-center text-decoration-none py-2 {{ not loop.last ? 'border-bottom' }}">
+                        <a href="{{ path('app_evenement_admin_show', {id: evenement.id}) }}" class="d-flex align-items-center text-decoration-none py-2 {{ not loop.last ? 'border-bottom' }}">
                             <div class="text-center bg-primary text-white rounded mr-3 py-1" style="min-width: 54px;">
                                 <div class="h5 mb-0 font-weight-bold">{{ evenement.dateDebut|date('d') }}</div>
                                 <div class="small text-uppercase">{{ evenement.dateDebut|date('m/y') }}</div>

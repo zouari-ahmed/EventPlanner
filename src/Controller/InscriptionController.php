@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/inscriptions')]
+#[Route('/admin/inscriptions')]   // ADMINISTRATION
 final class InscriptionController extends AbstractController
 {
     // BONUS : export CSV de la liste des participants d'un événement (ouvrable dans Excel)
@@ -60,12 +60,12 @@ final class InscriptionController extends AbstractController
 
         if (!$this->isCsrfTokenValid('annuler' . $inscription->getId(), $request->request->get('_token'))) {
             $this->addFlash('danger', 'Jeton de sécurité invalide.');
-            return $this->redirectToRoute('app_evenement_show', ['id' => $evenementId]);
+            return $this->redirectToRoute('app_evenement_admin_show', ['id' => $evenementId]);
         }
 
         $inscriptionService->annulerInscription($inscription);
 
         $this->addFlash('warning', "L'inscription de {$inscription->getNomParticipant()} a été annulée. Une place est libérée.");
-        return $this->redirectToRoute('app_evenement_show', ['id' => $evenementId]);
+        return $this->redirectToRoute('app_evenement_admin_show', ['id' => $evenementId]);
     }
 }

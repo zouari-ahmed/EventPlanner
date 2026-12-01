@@ -18,7 +18,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\String\Slugger\SluggerInterface;
 
-#[Route('/evenements')]
 final class EvenementController extends AbstractController
 {
     // Le service métier est injecté une seule fois pour tout le contrôleur (Autowiring)
@@ -27,8 +26,10 @@ final class EvenementController extends AbstractController
     ) {
     }
 
+    // ================= ESPACE ÉTUDIANT (public) =================
+
     // CATALOGUE : événements à venir en cartes + filtre par catégorie (?categorie=id)
-    #[Route('', name: 'app_evenement_index', methods: ['GET'])]
+    #[Route('/evenements', name: 'app_evenement_index', methods: ['GET'])]
     public function index(Request $request, CategorieRepository $categorieRepository): Response
     {
         $categorieId = $request->query->getInt('categorie');   // 0 si absent de l'URL
@@ -52,8 +53,10 @@ final class EvenementController extends AbstractController
         ]);
     }
 
-    // GESTION : tableau de TOUS les événements (passés et à venir) pour l'administration
-    #[Route('/gestion', name: 'app_evenement_gestion', methods: ['GET'])]
+    // ================= ADMINISTRATION =================
+
+    // GESTION : tableau de TOUS les événements (passés et à venir)
+    #[Route('/admin/evenements', name: 'app_evenement_gestion', methods: ['GET'])]
     public function gestion(EvenementRepository $evenementRepository): Response
     {
         $evenements = $evenementRepository->findBy([], ['dateDebut' => 'DESC']);
@@ -65,7 +68,7 @@ final class EvenementController extends AbstractController
     }
 
     // CREATE
-    #[Route('/new', name: 'app_evenement_new', methods: ['GET', 'POST'])]
+    #[Route('/admin/evenements/new', name: 'app_evenement_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $em, SluggerInterface $slugger): Response
     {
         $evenement = new Evenement();   // createdAt est rempli par le constructeur
@@ -79,7 +82,7 @@ final class EvenementController extends AbstractController
             $em->flush();
 
             $this->addFlash('success', "L'événement « {$evenement->getTitre()} » a été publié.");
-            return $this->redirectToRoute('app_evenement_show', ['id' => $evenement->getId()]);
+            return $this->redirectToRoute('app_evenement_admin_show', ['id' => $evenement->getId()]);
         }
 
         return $this->render('evenement/new.html.twig', [
@@ -87,8 +90,8 @@ final class EvenementController extends AbstractController
         ]);
     }
 
-    // READ ONE : fiche détaillée + formulaire d'inscription (GET = affichage, POST = inscription)
-    #[Route('/{id}', name: 'app_evenement_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    // FICHE ÉTUDIANT : détail + formulaire d'inscription (GET = affichage, POST = inscription)
+    #[Route('/evenements/{id}', name: 'app_evenement_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function show(int $id, Request $request, EvenementRepository $evenementRepository, InscriptionService $inscriptionService): Response
     {
         $evenement = $evenementRepository->find($id);
@@ -122,8 +125,26 @@ final class EvenementController extends AbstractController
         ]);
     }
 
+    // FICHE ADMIN : détail + liste des inscrits (consultation, annulation, export CSV)
+    #[Route('/admin/evenements/{id}', name: 'app_evenement_admin_show', requirements: ['id' => '\d+'], methods: ['GET'])]
+    public function adminShow(int $id, EvenementRepository $evenementRepository): Response
+    {
+        $evenement = $evenementRepository->find($id);
+        if (!$evenement) {
+            throw $this->createNotFoundException("L'événement #$id n'existe pas.");
+        }
+
+        return $this->render('evenement/admin_show.html.twig', [
+            'evenement' => $evenement,
+            'nbInscrits' => $this->evenementService->getNombreInscriptions($evenement),
+            'complet' => $this->evenementService->estComplet($evenement),
+            'placesRestantes' => $this->evenementService->getPlacesRestantes($evenement),
+            'taux' => $this->evenementService->getTauxOccupation($evenement),
+        ]);
+    }
+
     // UPDATE
-    #[Route('/{id}/edit', name: 'app_evenement_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
+    #[Route('/admin/evenements/{id}/edit', name: 'app_evenement_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(int $id, Request $request, EvenementRepository $evenementRepository, EntityManagerInterface $em, SluggerInterface $slugger): Response
     {
         $evenement = $evenementRepository->find($id);
@@ -139,7 +160,7 @@ final class EvenementController extends AbstractController
             $em->flush();   // entité déjà gérée -> UPDATE
 
             $this->addFlash('success', "L'événement a été modifié.");
-            return $this->redirectToRoute('app_evenement_show', ['id' => $evenement->getId()]);
+            return $this->redirectToRoute('app_evenement_admin_show', ['id' => $evenement->getId()]);
         }
 
         return $this->render('evenement/edit.html.twig', [
@@ -149,7 +170,7 @@ final class EvenementController extends AbstractController
     }
 
     // DELETE (POST + CSRF). Les inscriptions liées sont supprimées par ON DELETE CASCADE.
-    #[Route('/{id}/delete', name: 'app_evenement_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
+    #[Route('/admin/evenements/{id}/delete', name: 'app_evenement_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(int $id, Request $request, EvenementRepository $evenementRepository, EntityManagerInterface $em): Response
     {
         $evenement = $evenementRepository->find($id);

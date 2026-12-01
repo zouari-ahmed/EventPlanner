@@ -32,7 +32,9 @@
                     {% for evenement in evenements %}
                         {% set s = stats[evenement.id] %}
                         <tr>
-                            <td class="font-weight-bold">{{ evenement.titre }}</td>
+                            <td class="font-weight-bold">
+                                <a href="{{ path('app_evenement_admin_show', {id: evenement.id}) }}">{{ evenement.titre }}</a>
+                            </td>
                             <td><span class="badge badge-primary">{{ evenement.categorie.nom }}</span></td>
                             <td>
                                 {{ evenement.dateDebut|date('d/m/Y H:i') }}
@@ -44,7 +46,10 @@
                                 {{ include('evenement/_badge_places.html.twig', {complet: s.complet, restantes: s.restantes}) }}
                             </td>
                             <td class="text-center text-nowrap">
-                                <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="btn btn-info btn-sm" title="Voir">
+                                <a href="{{ path('app_evenement_admin_show', {id: evenement.id}) }}" class="btn btn-primary btn-sm" title="Détail et inscrits">
+                                    <i class="fas fa-users"></i>
+                                </a>
+                                <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="btn btn-info btn-sm" title="Page étudiant" target="_blank">
                                     <i class="fas fa-eye"></i>
                                 </a>
                                 <a href="{{ path('app_evenement_edit', {id: evenement.id}) }}" class="btn btn-warning btn-sm" title="Modifier">

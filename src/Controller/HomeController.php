@@ -10,8 +10,15 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class HomeController extends AbstractController
 {
-    // Tableau de bord (BONUS : statistiques et taux d'occupation par catégorie)
+    // Page d'accueil du site : les étudiants arrivent directement sur le catalogue
     #[Route('/', name: 'app_home', methods: ['GET'])]
+    public function accueil(): Response
+    {
+        return $this->redirectToRoute('app_evenement_index');
+    }
+
+    // ADMINISTRATION - Tableau de bord (BONUS : statistiques et taux d'occupation par catégorie)
+    #[Route('/admin', name: 'app_admin_dashboard', methods: ['GET'])]
     public function index(StatistiqueService $statistiqueService, EvenementService $evenementService): Response
     {
         $prochains = array_slice($evenementService->getEvenementsAVenir(), 0, 3);

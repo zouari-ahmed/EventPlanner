@@ -5,11 +5,19 @@
         <i class="fa fa-bars"></i>
     </button>
 
-    <span class="font-weight-bold text-primary">
+    <span class="font-weight-bold text-primary d-none d-sm-inline">
         <i class="fas fa-university"></i> ISAAS — Gestion des Événements & Inscriptions
     </span>
 
-    <ul class="navbar-nav ml-auto">
+    <ul class="navbar-nav ml-auto align-items-center">
+        {# Indique dans quel espace on se trouve (les URL d'administration commencent par /admin) #}
+        <li class="nav-item mr-3">
+            {% if app.request.pathInfo starts with '/admin' %}
+                <span class="badge badge-warning p-2"><i class="fas fa-user-shield"></i> Administration</span>
+            {% else %}
+                <span class="badge badge-primary p-2"><i class="fas fa-user-graduate"></i> Espace étudiant</span>
+            {% endif %}
+        </li>
         <li class="nav-item">
             <span class="nav-link text-gray-600 small">
                 <i class="far fa-clock mr-1"></i> {{ "now"|date("d/m/Y") }}

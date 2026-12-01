@@ -6,29 +6,32 @@
         <div class="sidebar-brand-text mx-3">EventPlanner</div>
     </a>
 
-    <hr class="sidebar-divider my-0">
-
     {# Lien actif : on compare le nom de la route courante #}
     {% set route = app.request.attributes.get('_route') %}
 
-    <li class="nav-item {{ route == 'app_home' ? 'active' }}">
-        <a class="nav-link" href="{{ path('app_home') }}">
-            <i class="fas fa-fw fa-home"></i><span>Accueil</span>
-        </a>
-    </li>
+    {# ===== ESPACE ÉTUDIANT (public) ===== #}
+    <hr class="sidebar-divider my-0">
+    <div class="sidebar-heading mt-3">Espace étudiant</div>
 
-    <hr class="sidebar-divider">
-    <div class="sidebar-heading">Gestion</div>
-
-    <li class="nav-item {{ route == 'app_evenement_index' ? 'active' }}">
+    <li class="nav-item {{ route in ['app_evenement_index', 'app_evenement_show'] ? 'active' }}">
         <a class="nav-link" href="{{ path('app_evenement_index') }}">
-            <i class="fas fa-fw fa-th-large"></i><span>Catalogue</span>
+            <i class="fas fa-fw fa-th-large"></i><span>Catalogue des événements</span>
         </a>
     </li>
 
-    <li class="nav-item {{ route in ['app_evenement_gestion', 'app_evenement_new', 'app_evenement_edit', 'app_evenement_show'] ? 'active' }}">
+    {# ===== ADMINISTRATION (toutes les URL commencent par /admin) ===== #}
+    <hr class="sidebar-divider">
+    <div class="sidebar-heading">Administration</div>
+
+    <li class="nav-item {{ route == 'app_admin_dashboard' ? 'active' }}">
+        <a class="nav-link" href="{{ path('app_admin_dashboard') }}">
+            <i class="fas fa-fw fa-tachometer-alt"></i><span>Tableau de bord</span>
+        </a>
+    </li>
+
+    <li class="nav-item {{ route in ['app_evenement_gestion', 'app_evenement_new', 'app_evenement_edit', 'app_evenement_admin_show'] ? 'active' }}">
         <a class="nav-link" href="{{ path('app_evenement_gestion') }}">
-            <i class="fas fa-fw fa-calendar-alt"></i><span>Gestion des événements</span>
+            <i class="fas fa-fw fa-calendar-alt"></i><span>Événements & inscrits</span>
         </a>
     </li>
 

@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/categories')]
+#[Route('/admin/categories')]   // ADMINISTRATION
 final class CategorieController extends AbstractController
 {
     // READ ALL : liste des catégories

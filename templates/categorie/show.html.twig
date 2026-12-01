@@ -34,7 +34,7 @@
             {# Navigation OneToMany : $categorie->getEvenements() #}
             {% for evenement in categorie.evenements %}
                 <div class="border-bottom py-2">
-                    <strong>{{ evenement.titre }}</strong>
+                    <a href="{{ path('app_evenement_admin_show', {id: evenement.id}) }}" class="font-weight-bold">{{ evenement.titre }}</a>
                     <span class="text-muted small ml-2">
                         <i class="far fa-calendar"></i> {{ evenement.dateDebut|date('d/m/Y H:i') }}
                         — <i class="fas fa-map-marker-alt"></i> {{ evenement.lieu }}

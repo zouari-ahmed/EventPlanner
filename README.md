@@ -67,6 +67,19 @@ Ouvrir ensuite http://127.0.0.1:8000
 
 ---
 
+## Organisation : espace étudiant / administration
+
+| Espace étudiant (public) | Administration (`/admin/...`) |
+|---|---|
+| `/evenements` : catalogue, filtre, recherche | `/admin` : tableau de bord statistique |
+| `/evenements/{id}` : fiche + inscription | `/admin/evenements` : gestion (CRUD) |
+| | `/admin/evenements/{id}` : liste des inscrits, annulation, export CSV |
+| | `/admin/categories` : gestion des catégories |
+
+Le sujet n'impose pas d'authentification. Toutes les pages d'administration étant regroupées sous `/admin`,
+une seule règle du composant Security suffirait à les protéger :
+`access_control: - { path: ^/admin, roles: ROLE_ADMIN }`.
+
 ## Architecture
 
 ```
