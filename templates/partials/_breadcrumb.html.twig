@@ -1,0 +1,11 @@
+{# Fil d'Ariane. Variables : items = [{label, url?}], clair = true sur fond sombre #}
+<nav aria-label="Fil d'Ariane" class="ep-breadcrumb {{ clair|default(false) ? 'ep-breadcrumb--clair' }}">
+    {% for item in items %}
+        {% if not loop.first %}<i class="fas fa-chevron-right ep-breadcrumb-sep"></i>{% endif %}
+        {% if item.url is defined and not loop.last %}
+            <a href="{{ item.url }}">{% if loop.first %}<i class="fas fa-home"></i> {% endif %}{{ item.label }}</a>
+        {% else %}
+            <span aria-current="page">{{ item.label|length > 45 ? item.label|slice(0, 45) ~ '…' : item.label }}</span>
+        {% endif %}
+    {% endfor %}
+</nav>

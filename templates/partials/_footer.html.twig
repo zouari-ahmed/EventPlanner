@@ -4,6 +4,11 @@
         <div class="text-center">
             <div class="mb-2">{% include 'partials/_logo.html.twig' with {taille: 26} %}</div>
             <div class="small text-gray-600 mb-2">Plateforme des événements & inscriptions de l'ISAAS Sfax · &copy; {{ "now"|date("Y") }}</div>
+            <div class="ep-footer-links mb-3">
+                <a href="{{ path('app_evenement_index') }}"><i class="fas fa-calendar-alt"></i> Événements</a>
+                <a href="{{ path('app_billet_retrouver') }}"><i class="fas fa-ticket-alt"></i> Retrouver mon billet</a>
+                <a href="{{ path('app_login') }}"><i class="fas fa-user-shield"></i> Espace organisateur</a>
+            </div>
             <span class="ep-footer-tag">Symfony 7.4</span>
             <span class="ep-footer-tag">Doctrine ORM</span>
             <span class="ep-footer-tag">Twig</span>

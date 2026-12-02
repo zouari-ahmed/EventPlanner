@@ -6,23 +6,32 @@
 
 {% block title %}{{ evenement.titre }}{% endblock %}
 
+{# Seuil "bientôt complet" : 20 % de la capacité (au moins 3 places) #}
+{% set bientotComplet = not complet and placesRestantes <= max(3, (evenement.capaciteMax * 0.2)|round) %}
+{% set lienMaps = 'https://www.google.com/maps/search/?api=1&query=' ~ evenement.lieu|url_encode %}
+
 {# ===== Bannière : affiche en fond + titre ===== #}
 {% block hero %}
 <section class="ep-cover {{ ui.cat_classe(evenement.categorie.nom) }}"
          {% if evenement.image %}style="background-image: url('{{ asset('uploads/events/' ~ evenement.image) }}');"{% endif %}>
     <div class="ep-cover-overlay"></div>
     <div class="container-xl ep-cover-content">
-        <a href="{{ path('app_evenement_index') }}" class="ep-back"><i class="fas fa-arrow-left"></i> Tous les événements</a>
+        {% include 'partials/_breadcrumb.html.twig' with {clair: true, items: [
+            {label: 'Accueil', url: path('app_home')},
+            {label: 'Événements', url: path('app_evenement_index')},
+            {label: evenement.titre}
+        ]} %}
         <div class="mt-3">
             <span class="badge ep-cat-badge"><i class="fas {{ ui.cat_icone(evenement.categorie.nom) }}"></i> {{ evenement.categorie.nom }}</span>
             {{ include('evenement/_badge_places.html.twig', {complet: complet, restantes: placesRestantes}) }}
+            {% if bientotComplet %}<span class="badge ep-badge-urgent"><i class="fas fa-fire"></i> Plus que {{ placesRestantes }} place(s) !</span>{% endif %}
             {% if commence %}<span class="badge badge-secondary">Commencé / passé</span>{% endif %}
         </div>
         <h1 class="ep-cover-title">{{ evenement.titre }}</h1>
         <div class="ep-cover-meta">
             <span><i class="far fa-calendar"></i> {{ evenement.dateDebut|date('d/m/Y') }}</span>
             <span><i class="far fa-clock"></i> {{ evenement.dateDebut|date('H:i') }} → {{ evenement.dateFin|date('H:i') }}</span>
-            <span><i class="fas fa-map-marker-alt"></i> {{ evenement.lieu }}</span>
+            <a href="{{ lienMaps }}" target="_blank" rel="noopener" class="ep-cover-link" title="Ouvrir dans Google Maps"><i class="fas fa-map-marker-alt"></i> {{ evenement.lieu }}</a>
         </div>
     </div>
 </section>
@@ -46,39 +55,48 @@
                             <div class="ep-info"><i class="far fa-calendar-check"></i><div><div class="l">Fin</div><div class="v">{{ evenement.dateFin|date('d/m/Y à H:i') }}</div></div></div>
                         </div>
                         <div class="col-sm-6 mb-3">
-                            <div class="ep-info"><i class="fas fa-map-marker-alt"></i><div><div class="l">Lieu</div><div class="v">{{ evenement.lieu }}</div></div></div>
+                            <a href="{{ lienMaps }}" target="_blank" rel="noopener" class="ep-info ep-info--lien" title="Ouvrir dans Google Maps">
+                                <i class="fas fa-map-marker-alt"></i><div><div class="l">Lieu · voir le plan</div><div class="v">{{ evenement.lieu }}</div></div>
+                            </a>
                         </div>
                         <div class="col-sm-6 mb-3">
                             <div class="ep-info"><i class="fas fa-users"></i><div><div class="l">Capacité</div><div class="v">{{ evenement.capaciteMax }} places</div></div></div>
                         </div>
                     </div>
 
-                    {# Fichier .ics : ajoute l'événement à Google Agenda, Outlook ou au téléphone #}
-                    <a href="{{ path('app_evenement_agenda', {id: evenement.id}) }}" class="btn btn-outline-primary">
-                        <i class="far fa-calendar-plus"></i> Ajouter à mon agenda
-                    </a>
+                    <div class="d-flex flex-wrap">
+                        {# Fichier .ics : ajoute l'événement à Google Agenda, Outlook ou au téléphone #}
+                        <a href="{{ path('app_evenement_agenda', {id: evenement.id}) }}" class="btn btn-outline-primary mr-2 mb-2">
+                            <i class="far fa-calendar-plus"></i> Ajouter à mon agenda
+                        </a>
+                        {# Copie le lien de la page dans le presse-papiers (JavaScript dans base.html.twig) #}
+                        <button type="button" class="btn btn-outline-primary mr-2 mb-2"
+                                data-copier="{{ url('app_evenement_show', {id: evenement.id}) }}" data-message="Lien de l'événement copié !">
+                            <i class="fas fa-share-alt"></i> Partager
+                        </button>
+                        <a href="{{ lienMaps }}" target="_blank" rel="noopener" class="btn btn-outline-primary mb-2">
+                            <i class="fas fa-map-marked-alt"></i> Itinéraire
+                        </a>
+                    </div>
                 </div>
             </div>
         </div>
 
         {# ===== Colonne droite : compte à rebours, jauge, inscription ===== #}
         <div class="col-lg-5 mb-4">
-            {# Compte à rebours en direct (JavaScript, mis à jour chaque seconde) #}
-            {% if not commence %}
-                <div class="card mb-4 ep-timer" id="compte-a-rebours" data-debut="{{ evenement.dateDebut|date('c') }}">
-                    <div class="card-body">
-                        <div class="label mb-2"><i class="fas fa-hourglass-half"></i> Commence dans</div>
-                        <div class="row no-gutters text-center">
-                            <div class="col px-1"><div class="box"><div class="num" data-unite="j">--</div><div class="unit">jours</div></div></div>
-                            <div class="col px-1"><div class="box"><div class="num" data-unite="h">--</div><div class="unit">heures</div></div></div>
-                            <div class="col px-1"><div class="box"><div class="num" data-unite="m">--</div><div class="unit">min</div></div></div>
-                            <div class="col px-1"><div class="box"><div class="num" data-unite="s">--</div><div class="unit">sec</div></div></div>
+            <div class="card ep-register" id="inscription">
+                {# Compte à rebours en direct (JavaScript, mis à jour chaque seconde) #}
+                {% if not commence %}
+                    <div class="ep-timer-inline" id="compte-a-rebours" data-debut="{{ evenement.dateDebut|date('c') }}">
+                        <span class="label"><i class="fas fa-hourglass-half"></i> Commence dans</span>
+                        <div class="valeurs">
+                            <div class="box"><div class="num" data-unite="j">--</div><div class="unit">jours</div></div>
+                            <div class="box"><div class="num" data-unite="h">--</div><div class="unit">h</div></div>
+                            <div class="box"><div class="num" data-unite="m">--</div><div class="unit">min</div></div>
+                            <div class="box"><div class="num" data-unite="s">--</div><div class="unit">s</div></div>
                         </div>
                     </div>
-                </div>
-            {% endif %}
-
-            <div class="card ep-register" id="inscription">
+                {% endif %}
                 <div class="card-body p-4">
                     {# Jauge : calculée par EvenementService #}
                     {% set pourcentage = evenement.capaciteMax > 0 ? (nbInscrits * 100 / evenement.capaciteMax)|round : 0 %}
@@ -91,6 +109,9 @@
                     </div>
 
                     <h5 class="font-weight-bold text-gray-900 mb-3"><i class="fas fa-ticket-alt text-primary"></i> Réserver ma place</h5>
+                    {% if bientotComplet and not commence %}
+                        <div class="ep-urgent-note mb-3"><i class="fas fa-fire"></i> Dépêchez-vous : plus que <strong>{{ placesRestantes }}</strong> place(s) disponible(s).</div>
+                    {% endif %}
 
                     {# Formulaire affiché seulement si l'événement accepte encore des participants #}
                     {% if commence %}

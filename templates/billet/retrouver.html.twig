@@ -1,0 +1,40 @@
+{% extends 'layouts/public.html.twig' %}
+
+{% block title %}Retrouver mon billet{% endblock %}
+
+{% block body %}
+    {% include 'partials/_breadcrumb.html.twig' with {items: [{label: 'Accueil', url: path('app_home')}, {label: 'Retrouver mon billet'}]} %}
+
+    <div class="row justify-content-center mt-3">
+        <div class="col-lg-6">
+            <div class="card ep-register">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <span class="ep-step-icon mx-auto"><i class="fas fa-ticket-alt"></i></span>
+                        <h1 class="h3 font-weight-bold text-gray-900">Retrouver mon billet</h1>
+                        <p class="text-gray-600 mb-0">Vous avez perdu l'e-mail de confirmation ? Saisissez l'adresse utilisée lors de l'inscription : nous vous renvoyons vos billets.</p>
+                    </div>
+
+                    <form method="post" action="{{ path('app_billet_retrouver') }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('retrouver-billet') }}">
+                        <div class="form-group">
+                            <label for="email" class="font-weight-bold small text-gray-700">Adresse e-mail</label>
+                            <div class="input-group">
+                                <div class="input-group-prepend"><span class="input-group-text bg-white"><i class="fas fa-envelope text-gray-500"></i></span></div>
+                                <input type="email" id="email" name="email" class="form-control" placeholder="Ex : sarra@etudiant.isaas.tn" required autofocus>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-lg btn-block ep-btn-gradient">
+                            <i class="fas fa-paper-plane"></i> Recevoir mes billets
+                        </button>
+                    </form>
+
+                    <p class="small text-gray-600 text-center mt-4 mb-0">
+                        <i class="fas fa-shield-alt text-success"></i>
+                        Pour protéger votre vie privée, les billets sont envoyés uniquement à l'adresse saisie, jamais affichés sur cette page.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

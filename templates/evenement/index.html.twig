@@ -8,7 +8,8 @@
 {% set placesLibres = stats|reduce((total, s) => total + s.restantes, 0) %}
 <section class="ep-page-head">
     <div class="container-xl">
-        <div class="ep-prompt mb-2">$ <span class="cmd">events --upcoming{{ categorieSelectionnee ? ' --cat="' ~ categorieSelectionnee.nom ~ '"' }}{{ motCle ? ' --search="' ~ motCle ~ '"' }}</span> <span class="ep-cursor"></span></div>
+        {% include 'partials/_breadcrumb.html.twig' with {clair: true, items: [{label: 'Accueil', url: path('app_home')}, {label: 'Événements'}]} %}
+        <div class="ep-prompt mb-2 mt-3">$ <span class="cmd">events --upcoming{{ categorieSelectionnee ? ' --cat="' ~ categorieSelectionnee.nom ~ '"' }}{{ motCle ? ' --search="' ~ motCle ~ '"' }}</span> <span class="ep-cursor"></span></div>
         <h1 class="ep-page-title">Événements à venir</h1>
         <div class="ep-stat mb-4">
             <i class="fas fa-calendar-check text-cyan"></i> <strong>{{ evenements|length }}</strong> événement(s)
@@ -35,8 +36,9 @@
 {% endblock %}
 
 {% block body %}
-    {# ===== Filtre par catégorie (puces colorées) : garde le mot-clé ===== #}
-    <div class="mb-3">
+    {# ===== Barre d'outils : filtres par catégorie à gauche, nombre de résultats à droite ===== #}
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-2">
+    <div>
         <a href="{{ path('app_evenement_index', motCle ? {q: motCle} : {}) }}"
            class="ep-chip {{ categorieSelectionnee is null ? 'active' }}">
             <i class="fas fa-th-large"></i> Toutes
@@ -48,10 +50,8 @@
             </a>
         {% endfor %}
     </div>
-
-    {% if motCle %}
-        <p class="text-gray-600 mb-3 font-mono small">// {{ evenements|length }} résultat(s) pour « {{ motCle }} »</p>
-    {% endif %}
+    <span class="ep-meta mb-2">// {{ evenements|length }} résultat(s){{ motCle ? ' pour « ' ~ motCle ~ ' »' }}</span>
+    </div>
 
     {# ===== Grille de cartes (partial _carte) ===== #}
     <div class="row">

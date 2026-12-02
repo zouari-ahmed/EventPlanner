@@ -62,6 +62,21 @@ class NotificationService
     }
 
     /**
+     * "Retrouver mon billet" : un seul e-mail avec les liens de tous les billets de l'adresse.
+     */
+    public function envoyerMesBillets(string $email, array $inscriptions): bool
+    {
+        $message = (new TemplatedEmail())
+            ->from(new Address(self::EXPEDITEUR, 'EventPlanner ISAAS'))
+            ->to($email)
+            ->subject('Vos billets EventPlanner')
+            ->htmlTemplate('emails/mes_billets.html.twig')
+            ->context(['inscriptions' => $inscriptions]);
+
+        return $this->envoyer($message);
+    }
+
+    /**
      * Un problème d'envoi (serveur mail indisponible...) ne doit pas bloquer l'inscription.
      */
     private function envoyer(TemplatedEmail $message): bool

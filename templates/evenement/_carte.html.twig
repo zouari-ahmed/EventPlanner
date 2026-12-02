@@ -12,12 +12,15 @@
         <div class="ep-countdown {{ jours <= 3 ? 'urgent' }}">
             {{ jours <= 0 ? "Aujourd'hui" : (jours == 1 ? 'Demain' : 'J-' ~ jours) }}
         </div>
-        {{ include('evenement/_image.html.twig', {hauteur: '190px'}) }}
+        {{ include('evenement/_image.html.twig', {hauteur: '165px'}) }}
     </a>
     <div class="card-body d-flex flex-column">
         <div class="mb-2">
             <span class="badge ep-cat-badge"><i class="fas {{ ui.cat_icone(evenement.categorie.nom) }}"></i> {{ evenement.categorie.nom }}</span>
             {{ include('evenement/_badge_places.html.twig', {complet: s.complet, restantes: s.restantes}) }}
+            {% if not s.complet and s.restantes <= max(3, (evenement.capaciteMax * 0.2)|round) %}
+                <span class="badge ep-badge-urgent" title="Bientôt complet"><i class="fas fa-fire"></i></span>
+            {% endif %}
         </div>
         <h5 class="ep-event-title mb-2">
             <a href="{{ path('app_evenement_show', {id: evenement.id}) }}">{{ evenement.titre }}</a>

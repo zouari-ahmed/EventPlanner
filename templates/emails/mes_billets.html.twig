@@ -1,0 +1,33 @@
+{% extends 'emails/_layout.html.twig' %}
+
+{% block contenu %}
+    <h1 style="font-size:22px;margin:0 0 8px;color:#0f172a;">Vos billets 🎟️</h1>
+    <p style="font-size:15px;line-height:1.6;margin:0 0 22px;">
+        Bonjour, voici les inscriptions confirmées associées à cette adresse e-mail.
+        Cliquez sur un billet pour le consulter ou l'annuler.
+    </p>
+
+    {% for inscription in inscriptions %}
+        {% set evenement = inscription.evenement %}
+        <table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e2e8f0;border-radius:12px;border-left:5px solid #6366F1;margin-bottom:12px;">
+            <tr>
+                <td style="padding:16px 18px;">
+                    <div style="font-size:16px;font-weight:bold;color:#0f172a;">{{ evenement.titre }}</div>
+                    <div style="font-size:13px;color:#475569;margin-top:4px;">
+                        📅 {{ evenement.dateDebut|date('d/m/Y à H:i') }} · 📍 {{ evenement.lieu }}
+                    </div>
+                </td>
+                <td style="padding:16px 18px;text-align:right;white-space:nowrap;">
+                    <a href="{{ url('app_billet', {token: inscription.token}) }}"
+                       style="background:#6366F1;color:#ffffff;text-decoration:none;font-weight:bold;font-size:13px;padding:10px 16px;border-radius:8px;">
+                        {{ inscription.numeroBillet }}
+                    </a>
+                </td>
+            </tr>
+        </table>
+    {% endfor %}
+
+    <p style="font-size:13px;color:#64748b;margin:20px 0 0;">
+        Vous n'avez pas demandé cet e-mail ? Vous pouvez l'ignorer en toute sécurité.
+    </p>
+{% endblock %}

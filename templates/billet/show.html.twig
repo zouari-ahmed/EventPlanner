@@ -9,7 +9,8 @@
     {% set annulee = inscription.statut == constant('App\\Entity\\Inscription::STATUT_ANNULE') %}
     <div class="row justify-content-center">
         <div class="col-xl-9">
-            <span class="ep-kicker">// mon billet</span>
+            {% include 'partials/_breadcrumb.html.twig' with {items: [{label: 'Accueil', url: path('app_home')}, {label: 'Mon billet'}]} %}
+            <span class="ep-kicker mt-3">// mon billet</span>
             <h1 class="h3 font-weight-bold text-gray-900 mb-4">Votre inscription</h1>
 
             <div class="ep-ticket {{ ui.cat_classe(evenement.categorie.nom) }} {{ annulee ? 'ep-ticket--annule' }}">
@@ -23,7 +24,7 @@
                     <div class="row mt-3">
                         <div class="col-sm-6 mb-3"><div class="ep-ticket-l">Date</div><div class="ep-ticket-v">{{ evenement.dateDebut|date('d/m/Y') }}</div></div>
                         <div class="col-sm-6 mb-3"><div class="ep-ticket-l">Horaire</div><div class="ep-ticket-v">{{ evenement.dateDebut|date('H:i') }} → {{ evenement.dateFin|date('H:i') }}</div></div>
-                        <div class="col-sm-6 mb-3"><div class="ep-ticket-l">Lieu</div><div class="ep-ticket-v">{{ evenement.lieu }}</div></div>
+                        <div class="col-sm-6 mb-3"><div class="ep-ticket-l">Lieu</div><div class="ep-ticket-v"><a href="https://www.google.com/maps/search/?api=1&query={{ evenement.lieu|url_encode }}" target="_blank" rel="noopener" title="Ouvrir dans Google Maps"><i class="fas fa-map-marker-alt"></i> {{ evenement.lieu }}</a></div></div>
                         <div class="col-sm-6 mb-3"><div class="ep-ticket-l">Participant</div><div class="ep-ticket-v">{{ inscription.nomParticipant }}</div></div>
                     </div>
                 </div>

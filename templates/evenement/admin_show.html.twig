@@ -68,9 +68,20 @@
                 {% if annulees > 0 %}<span class="badge badge-secondary">{{ annulees }} annulé(s)</span>{% endif %}
             </h6>
             {% if evenement.inscriptions is not empty %}
-                <a href="{{ path('app_inscription_export', {id: evenement.id}) }}" class="btn btn-success btn-sm">
-                    <i class="fas fa-file-csv"></i> Exporter en CSV
-                </a>
+                <div class="d-flex flex-wrap align-items-center">
+                    <div class="ep-filter mr-2 my-1"><i class="fas fa-search"></i><input type="search" class="form-control form-control-sm" placeholder="Filtrer un participant..." data-filtre="#table-inscrits"></div>
+                    {% if confirmees|length > 0 %}
+                        <button type="button" class="btn btn-outline-primary btn-sm mr-2 my-1"
+                                data-copier="{{ confirmees|map(i => i.emailParticipant)|join('; ') }}"
+                                data-message="{{ confirmees|length }} adresse(s) copiée(s) : collez-les dans votre messagerie."
+                                title="Copier les e-mails des participants confirmés">
+                            <i class="fas fa-copy"></i> Copier les e-mails
+                        </button>
+                    {% endif %}
+                    <a href="{{ path('app_inscription_export', {id: evenement.id}) }}" class="btn btn-success btn-sm my-1" title="Télécharger la liste (Excel)">
+                        <i class="fas fa-file-csv"></i> Exporter en CSV
+                    </a>
+                </div>
             {% endif %}
         </div>
         <div class="card-body">
@@ -81,7 +92,7 @@
                 </p>
             {% else %}
                 <div class="table-responsive">
-                    <table class="table table-hover mb-0">
+                    <table class="table table-hover mb-0" id="table-inscrits">
                         <thead class="thead-light">
                             <tr>
                                 <th>Participant</th>

@@ -3,7 +3,7 @@
 <nav class="navbar navbar-expand-lg ep-navbar sticky-top">
     <div class="container-xl">
         <a class="navbar-brand" href="{{ path('app_home') }}">
-            {% include 'partials/_logo.html.twig' with {taille: 38} %}
+            {% include 'partials/_logo.html.twig' with {taille: 32} %}
         </a>
 
         <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navPublic" aria-label="Menu">
@@ -22,7 +22,10 @@
                 {% else %}
                     <a href="{{ path('app_login') }}" class="btn btn-sm ep-btn-ghost"><i class="fas fa-user-shield"></i> Espace organisateur</a>
                 {% endif %}
-                <a href="{{ path('app_evenement_index') }}" class="btn btn-sm ep-btn-gradient ml-2"><i class="fas fa-ticket-alt"></i> S'inscrire</a>
+                {# Accès direct au billet (perdu l'e-mail ? on le renvoie) #}
+                <a href="{{ path('app_billet_retrouver') }}" class="btn btn-sm ep-btn-gradient ml-2 {{ route in ['app_billet', 'app_billet_retrouver'] ? 'active' }}">
+                    <i class="fas fa-ticket-alt"></i> Mon billet
+                </a>
             </div>
         </div>
     </div>
