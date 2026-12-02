@@ -19,13 +19,14 @@
             </span>
         </li>
 
-        {# Utilisateur connecté (app.user) : nom + bouton de déconnexion #}
+        {# Organisateur connecté (app.user = entité User) : nom, profil, déconnexion #}
         {% if app.user %}
             <div class="topbar-divider d-none d-sm-block"></div>
             <li class="nav-item d-flex align-items-center">
-                <span class="mr-2 d-none d-lg-inline text-gray-700 small">
-                    <i class="fas fa-user-circle"></i> {{ app.user.userIdentifier }}
-                </span>
+                <a href="{{ path('app_profil') }}" class="mr-3 d-none d-lg-inline text-gray-700 small text-decoration-none" title="Mon profil">
+                    <i class="fas fa-user-circle"></i> {{ app.user.nom }}
+                    <span class="text-gray-500">({{ app.user.userIdentifier }})</span>
+                </a>
                 <a href="{{ path('app_logout') }}" class="btn btn-outline-danger btn-sm" title="Déconnexion">
                     <i class="fas fa-sign-out-alt"></i> Déconnexion
                 </a>

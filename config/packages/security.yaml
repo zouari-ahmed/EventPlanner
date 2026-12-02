@@ -1,17 +1,19 @@
 security:
-    # Hachage des mots de passe (bcrypt/argon choisi automatiquement)
+    # Hachage des mots de passe : Symfony choisit automatiquement le meilleur algorithme (bcrypt / argon2)
     password_hashers:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
-    # Fournisseur d'utilisateurs : un compte administrateur défini en mémoire.
-    # Mot de passe haché avec : php bin/console security:hash-password
+    # Fournisseur d'utilisateurs : les comptes organisateurs sont dans la table "user" (entité App\Entity\User).
+    # On se connecte avec l'e-mail.
     providers:
-        users_in_memory:
-            memory:
-                users:
-                    admin:
-                        password: '$2y$13$V6eSXkBH/szFHpSKh6ZAIu/6Zw4FzGghKFBsVunN1DmsKpiZs5wUK'
-                        roles: ['ROLE_ADMIN']
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: email
+
+    # Hiérarchie des rôles : un administrateur a aussi les droits d'un simple utilisateur
+    role_hierarchy:
+        ROLE_ADMIN: ROLE_USER
 
     firewalls:
         dev:
@@ -20,7 +22,7 @@ security:
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
 
             # Connexion par formulaire (page /login, jeton CSRF activé)
             form_login:
@@ -29,13 +31,26 @@ security:
                 enable_csrf: true
                 default_target_path: app_admin_dashboard
 
-            # Déconnexion : retour au catalogue étudiant
+            # Case "Se souvenir de moi" : cookie signé valable 7 jours.
+            # Il devient invalide si le mot de passe change.
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 604800
+                path: /
+
+            # Déconnexion : retour à l'accueil étudiant
             logout:
                 path: app_logout
-                target: app_evenement_index
+                target: app_home
+
+            # Protection contre le "brute force" (5 essais par minute) :
+            # à activer après "composer require symfony/rate-limiter"
+            # login_throttling:
+            #     max_attempts: 5
+            #     interval: '1 minute'
 
     # Contrôle d'accès : toute l'administration (/admin...) est réservée à ROLE_ADMIN.
-    # L'espace étudiant (catalogue, fiche, inscription) reste public.
+    # L'espace étudiant (accueil, catalogue, fiche, inscription, billet) reste public.
     # Note: Only the *first* matching rule is applied
     access_control:
         - { path: ^/admin, roles: ROLE_ADMIN }

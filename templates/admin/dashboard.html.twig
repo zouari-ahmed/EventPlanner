@@ -13,6 +13,33 @@
         </a>
     </div>
 
+    {# ===== Parcours de l'organisateur : l'ordre logique du travail =====
+       Catégorie -> Événement -> Inscription : c'est aussi l'ordre des relations ORM. #}
+    {% set etapes = [
+        {num: 1, titre: 'Créer les catégories', detail: chiffres.nbCategories ~ ' catégorie(s)', icone: 'fa-tags', lien: path('app_categorie_index'), fait: chiffres.nbCategories > 0},
+        {num: 2, titre: 'Publier les événements', detail: chiffres.nbAVenir ~ ' à venir', icone: 'fa-calendar-plus', lien: path('app_evenement_new'), fait: chiffres.nbEvenements > 0},
+        {num: 3, titre: 'Recevoir les inscriptions', detail: chiffres.nbInscriptions ~ ' confirmée(s)', icone: 'fa-user-check', lien: path('app_evenement_gestion'), fait: chiffres.nbInscriptions > 0},
+        {num: 4, titre: 'Suivre et analyser', detail: 'inscrits, CSV, statistiques', icone: 'fa-chart-bar', lien: '#graphiqueOccupation', fait: chiffres.nbInscriptions > 0},
+    ] %}
+    <div class="card shadow mb-4">
+        <div class="card-body py-3">
+            <div class="small text-uppercase font-weight-bold text-gray-600 mb-2"><i class="fas fa-route"></i> Parcours de l'organisateur</div>
+            <div class="row text-center">
+                {% for e in etapes %}
+                    <div class="col-6 col-md-3 mb-2 mb-md-0">
+                        <a href="{{ e.lien }}" class="d-block text-decoration-none p-2 rounded {{ e.fait ? 'bg-light' }}">
+                            <span class="badge badge-pill {{ e.fait ? 'badge-success' : 'badge-secondary' }} mb-1">
+                                {% if e.fait %}<i class="fas fa-check"></i>{% else %}{{ e.num }}{% endif %}
+                            </span>
+                            <div class="font-weight-bold text-gray-800 small"><i class="fas {{ e.icone }} text-primary"></i> {{ e.num }}. {{ e.titre }}</div>
+                            <div class="small text-gray-600">{{ e.detail }}</div>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
     {# ===== 4 cartes de chiffres clés ===== #}
     {% set cartes = [
         {titre: 'Événements', valeur: chiffres.nbEvenements, icone: 'fa-calendar-alt', couleur: 'primary', lien: path('app_evenement_gestion')},

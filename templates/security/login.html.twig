@@ -27,23 +27,29 @@
                         <p class="small text-gray-600 font-mono mb-0">Back-office EventPlanner · ISAAS Sfax</p>
                     </div>
 
-                    {# Erreur renvoyée par le pare-feu (identifiants invalides) #}
+                    {# Erreur renvoyée par le pare-feu, traduite en français (domaine "security") #}
                     {% if error %}
                         <div class="alert alert-danger small">
-                            <i class="fas fa-exclamation-circle"></i> Identifiant ou mot de passe incorrect.
+                            <i class="fas fa-exclamation-circle"></i> {{ error.messageKey|trans(error.messageData, 'security') }}
                         </div>
                     {% endif %}
 
                     <form method="post" action="{{ path('app_login') }}">
                         <div class="form-group">
-                            <label for="username" class="small font-weight-bold text-gray-700">Identifiant</label>
-                            <input type="text" id="username" name="_username" value="{{ last_username }}"
-                                   class="form-control font-mono" autocomplete="username" required autofocus>
+                            <label for="username" class="small font-weight-bold text-gray-700">Adresse e-mail</label>
+                            <input type="email" id="username" name="_username" value="{{ last_username }}"
+                                   class="form-control font-mono" autocomplete="email" placeholder="prenom.nom@isaas.tn" required autofocus>
                         </div>
                         <div class="form-group">
                             <label for="password" class="small font-weight-bold text-gray-700">Mot de passe</label>
                             <input type="password" id="password" name="_password"
                                    class="form-control" autocomplete="current-password" required>
+                        </div>
+
+                        {# "Se souvenir de moi" : cookie remember_me (security.yaml) #}
+                        <div class="form-group custom-control custom-checkbox small">
+                            <input type="checkbox" class="custom-control-input" id="remember_me" name="_remember_me">
+                            <label class="custom-control-label" for="remember_me">Se souvenir de moi (7 jours)</label>
                         </div>
 
                         {# Jeton CSRF vérifié par form_login (enable_csrf: true) #}
@@ -53,6 +59,10 @@
                             <i class="fas fa-sign-in-alt"></i> Se connecter
                         </button>
                     </form>
+
+                    <p class="small text-gray-500 text-center mt-3 mb-0">
+                        <i class="fas fa-lock"></i> Réservé aux organisateurs. Les étudiants n'ont pas besoin de compte.
+                    </p>
 
                     <hr>
                     <div class="text-center">

@@ -17,7 +17,6 @@
     </li>
 
     <hr class="sidebar-divider">
-    <div class="sidebar-heading">Administration</div>
 
     <li class="nav-item {{ route == 'app_admin_dashboard' ? 'active' }}">
         <a class="nav-link" href="{{ path('app_admin_dashboard') }}">
@@ -25,15 +24,37 @@
         </a>
     </li>
 
-    <li class="nav-item {{ route in ['app_evenement_gestion', 'app_evenement_new', 'app_evenement_edit', 'app_evenement_admin_show'] ? 'active' }}">
-        <a class="nav-link" href="{{ path('app_evenement_gestion') }}">
-            <i class="fas fa-fw fa-calendar-alt"></i><span>Événements & inscrits</span>
-        </a>
-    </li>
+    {# Ordre logique = ordre des données : une catégorie avant un événement, un événement avant une inscription #}
+    <hr class="sidebar-divider">
+    <div class="sidebar-heading">1 · Préparer</div>
 
     <li class="nav-item {{ route starts with 'app_categorie' ? 'active' }}">
         <a class="nav-link" href="{{ path('app_categorie_index') }}">
             <i class="fas fa-fw fa-tags"></i><span>Catégories</span>
+        </a>
+    </li>
+
+    <li class="nav-item {{ route in ['app_evenement_new', 'app_evenement_edit'] ? 'active' }}">
+        <a class="nav-link" href="{{ path('app_evenement_new') }}">
+            <i class="fas fa-fw fa-plus-circle"></i><span>Publier un événement</span>
+        </a>
+    </li>
+
+    <hr class="sidebar-divider">
+    <div class="sidebar-heading">2 · Suivre</div>
+
+    <li class="nav-item {{ route in ['app_evenement_gestion', 'app_evenement_admin_show'] ? 'active' }}">
+        <a class="nav-link" href="{{ path('app_evenement_gestion') }}">
+            <i class="fas fa-fw fa-users"></i><span>Événements &amp; inscrits</span>
+        </a>
+    </li>
+
+    <hr class="sidebar-divider">
+    <div class="sidebar-heading">Compte</div>
+
+    <li class="nav-item {{ route == 'app_profil' ? 'active' }}">
+        <a class="nav-link" href="{{ path('app_profil') }}">
+            <i class="fas fa-fw fa-user-cog"></i><span>Mon profil</span>
         </a>
     </li>
 

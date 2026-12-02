@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+    <h1 class="h3 mb-1 text-gray-800">Mon profil</h1>
+    <p class="text-gray-600 mb-4">Compte organisateur connecté</p>
+
+    <div class="row">
+        {# Informations du compte (app.user) #}
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-id-badge"></i> Mon compte</h6>
+                </div>
+                <div class="card-body">
+                    <dl class="mb-0">
+                        <dt class="small text-gray-600">Nom</dt>
+                        <dd>{{ app.user.nom }}</dd>
+                        <dt class="small text-gray-600">E-mail (identifiant)</dt>
+                        <dd class="font-mono">{{ app.user.userIdentifier }}</dd>
+                        <dt class="small text-gray-600">Rôle</dt>
+                        <dd class="mb-0">
+                            {% if is_granted('ROLE_ADMIN') %}
+                                <span class="badge badge-primary"><i class="fas fa-user-shield"></i> Organisateur (ROLE_ADMIN)</span>
+                            {% endif %}
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        {# Changement du mot de passe #}
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-key"></i> Changer mon mot de passe</h6>
+                </div>
+                <div class="card-body">
+                    {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                        {{ form_errors(form) }}
+                        {{ form_row(form.ancienMotDePasse) }}
+                        {{ form_row(form.nouveauMotDePasse.first) }}
+                        {{ form_row(form.nouveauMotDePasse.second) }}
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Enregistrer
+                        </button>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
