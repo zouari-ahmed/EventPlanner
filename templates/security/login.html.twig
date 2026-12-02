@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800|JetBrains+Mono:400,600,700,800">
     <link rel="stylesheet" href="{{ asset('sb-admin-2/css/sb-admin-2.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 </head>
 <body class="ep-login-bg d-flex align-items-center">
 <div class="container">
@@ -21,11 +22,9 @@
                 </div>
                 <div class="card-body p-5">
                     <div class="text-center mb-4">
-                        <div class="sidebar-brand-icon mx-auto mb-3" style="width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4f46e5,#22d3ee);box-shadow:0 0 24px rgba(34,211,238,.35);">
-                            <i class="fas fa-user-shield fa-lg text-white"></i>
-                        </div>
+                        <div class="mb-3">{% include 'partials/_logo.html.twig' with {taille: 52, icone_seule: true} %}</div>
                         <h1 class="h4 text-gray-900 mb-1 font-weight-bold">Espace administration</h1>
-                        <p class="small text-gray-600 font-mono mb-0">EventPlanner<span style="color:#22d3ee;">_</span> · ISAAS Sfax</p>
+                        <p class="small text-gray-600 font-mono mb-0">Back-office EventPlanner · ISAAS Sfax</p>
                     </div>
 
                     {# Erreur renvoyée par le pare-feu (identifiants invalides) #}
@@ -50,7 +49,7 @@
                         {# Jeton CSRF vérifié par form_login (enable_csrf: true) #}
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-                        <button type="submit" class="btn btn-primary btn-block py-2">
+                        <button type="submit" class="btn btn-block py-2 ep-btn-gradient">
                             <i class="fas fa-sign-in-alt"></i> Se connecter
                         </button>
                     </form>

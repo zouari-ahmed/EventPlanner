@@ -1,13 +1,14 @@
-<footer class="sticky-footer bg-white">
+{# Pied de page commun (front-office et back-office) #}
+<footer class="sticky-footer ep-footer">
     <div class="container my-auto">
-        <div class="copyright text-center my-auto">
-            <span>&copy; {{ "now"|date("Y") }} <strong>EventPlanner</strong> — ISAAS Sfax</span>
-            <div class="mt-2">
-                <span class="ep-footer-tag">Symfony 7.4</span>
-                <span class="ep-footer-tag">Doctrine ORM</span>
-                <span class="ep-footer-tag">Twig</span>
-                <span class="ep-footer-tag">SB Admin 2</span>
-            </div>
+        <div class="text-center">
+            <div class="mb-2">{% include 'partials/_logo.html.twig' with {taille: 26} %}</div>
+            <div class="small text-gray-600 mb-2">Plateforme des événements & inscriptions de l'ISAAS Sfax · &copy; {{ "now"|date("Y") }}</div>
+            <span class="ep-footer-tag">Symfony 7.4</span>
+            <span class="ep-footer-tag">Doctrine ORM</span>
+            <span class="ep-footer-tag">Twig</span>
+            <span class="ep-footer-tag">Mailer</span>
+            <span class="ep-footer-tag">SB Admin 2</span>
         </div>
     </div>
 </footer>

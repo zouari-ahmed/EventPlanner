@@ -4,17 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}EventPlanner{% endblock %} | ISAAS</title>
+    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
     {# Styles du thème SB Admin 2, chargés depuis public/ avec asset() #}
     <link rel="stylesheet" href="{{ asset('sb-admin-2/vendor/fontawesome-free/css/all.min.css') }}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800|JetBrains+Mono:400,600,700,800">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:300,400,600,700,800,900|JetBrains+Mono:400,600,700,800">
     <link rel="stylesheet" href="{{ asset('sb-admin-2/css/sb-admin-2.min.css') }}">
-    {# Notre thème "Tech / Étudiants" par-dessus SB Admin 2 #}
+    {# Notre identité visuelle, par-dessus SB Admin 2 #}
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     {% block stylesheets %}{% endblock %}
 </head>
 
-<body id="page-top">
+<body id="page-top" class="{% block body_class %}ep-admin{% endblock %}">
+
+{# Mise en page : par défaut celle du back-office (sidebar SB Admin 2).
+   Le front-office (layouts/public.html.twig) remplace ce bloc par une barre de navigation en haut. #}
+{% block page %}
 <div id="wrapper">
 
     {# Menu latéral (partial) #}
@@ -27,20 +32,11 @@
             {% include 'partials/_navbar.html.twig' %}
 
             <div class="container-fluid">
-
                 {# Messages flash : success, danger, warning... #}
-                {% for type, messages in app.flashes %}
-                    {% for message in messages %}
-                        <div class="alert alert-{{ type }} alert-dismissible fade show" role="alert">
-                            {{ message }}
-                            <button type="button" class="close" data-dismiss="alert">&times;</button>
-                        </div>
-                    {% endfor %}
-                {% endfor %}
+                {% include 'partials/_flash.html.twig' %}
 
                 {# Contenu propre à chaque page #}
                 {% block body %}{% endblock %}
-
             </div>
         </div>
 
@@ -48,6 +44,7 @@
         {% include 'partials/_footer.html.twig' %}
     </div>
 </div>
+{% endblock %}
 
 <script src="{{ asset('sb-admin-2/vendor/jquery/jquery.min.js') }}"></script>
 <script src="{{ asset('sb-admin-2/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>

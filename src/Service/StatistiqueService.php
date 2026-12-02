@@ -35,6 +35,22 @@ class StatistiqueService
     }
 
     /**
+     * Page d'accueil : chaque catégorie avec son nombre d'événements à venir.
+     */
+    public function getCategoriesAvecNombreAVenir(): array
+    {
+        $resultat = [];
+        foreach ($this->categorieRepository->findBy([], ['nom' => 'ASC']) as $categorie) {
+            $resultat[] = [
+                'categorie' => $categorie,
+                'nbAVenir' => count($this->evenementService->getEvenementsParCategorie($categorie)),
+            ];
+        }
+
+        return $resultat;
+    }
+
+    /**
      * Pour chaque catégorie : nombre d'événements, inscrits, capacité
      * et TAUX D'OCCUPATION MOYEN (moyenne des taux de ses événements).
      */

@@ -1,0 +1,71 @@
+{% extends 'layouts/public.html.twig' %}
+{% import 'partials/_macros.html.twig' as ui %}
+
+{# ESPACE ÉTUDIANT : billet du participant (accès par le lien secret reçu par e-mail) #}
+
+{% block title %}Mon billet - {{ evenement.titre }}{% endblock %}
+
+{% block body %}
+    {% set annulee = inscription.statut == constant('App\\Entity\\Inscription::STATUT_ANNULE') %}
+    <div class="row justify-content-center">
+        <div class="col-xl-9">
+            <span class="ep-kicker">// mon billet</span>
+            <h1 class="h3 font-weight-bold text-gray-900 mb-4">Votre inscription</h1>
+
+            <div class="ep-ticket {{ ui.cat_classe(evenement.categorie.nom) }} {{ annulee ? 'ep-ticket--annule' }}">
+                {# Partie principale du billet #}
+                <div class="ep-ticket-main">
+                    <div class="d-flex align-items-center mb-3">
+                        {% include 'partials/_logo.html.twig' with {taille: 30} %}
+                    </div>
+                    <span class="badge ep-cat-badge mb-2"><i class="fas {{ ui.cat_icone(evenement.categorie.nom) }}"></i> {{ evenement.categorie.nom }}</span>
+                    <h2 class="ep-ticket-title">{{ evenement.titre }}</h2>
+                    <div class="row mt-3">
+                        <div class="col-sm-6 mb-3"><div class="ep-ticket-l">Date</div><div class="ep-ticket-v">{{ evenement.dateDebut|date('d/m/Y') }}</div></div>
+                        <div class="col-sm-6 mb-3"><div class="ep-ticket-l">Horaire</div><div class="ep-ticket-v">{{ evenement.dateDebut|date('H:i') }} → {{ evenement.dateFin|date('H:i') }}</div></div>
+                        <div class="col-sm-6 mb-3"><div class="ep-ticket-l">Lieu</div><div class="ep-ticket-v">{{ evenement.lieu }}</div></div>
+                        <div class="col-sm-6 mb-3"><div class="ep-ticket-l">Participant</div><div class="ep-ticket-v">{{ inscription.nomParticipant }}</div></div>
+                    </div>
+                </div>
+
+                {# Talon du billet #}
+                <div class="ep-ticket-stub">
+                    <div class="ep-ticket-l">N° de billet</div>
+                    <div class="ep-ticket-num">{{ inscription.numeroBillet }}</div>
+                    <div class="mt-3">
+                        {% if annulee %}
+                            <span class="badge badge-secondary p-2"><i class="fas fa-times"></i> Annulée</span>
+                        {% else %}
+                            <span class="badge badge-success p-2"><i class="fas fa-check"></i> Confirmée</span>
+                        {% endif %}
+                    </div>
+                    <div class="ep-ticket-l mt-3">Inscrit le</div>
+                    <div class="small font-mono">{{ inscription.dateInscription|date('d/m/Y H:i') }}</div>
+                </div>
+            </div>
+
+            {# Actions #}
+            <div class="d-flex flex-wrap align-items-center mt-4">
+                <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="btn btn-outline-primary mr-2 mb-2">
+                    <i class="fas fa-info-circle"></i> Voir l'événement
+                </a>
+                {% if not annulee %}
+                    <a href="{{ path('app_evenement_agenda', {id: evenement.id}) }}" class="btn btn-outline-primary mr-2 mb-2">
+                        <i class="far fa-calendar-plus"></i> Ajouter à mon agenda
+                    </a>
+                    {% if not commence %}
+                        <form method="post" action="{{ path('app_billet_annuler', {token: inscription.token}) }}" class="d-inline mb-2 ml-auto"
+                              onsubmit="return confirm('Voulez-vous vraiment annuler votre inscription ? Votre place sera libérée.');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('annuler-billet' ~ inscription.token) }}">
+                            <button class="btn btn-outline-danger"><i class="fas fa-user-times"></i> Annuler mon inscription</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+            <p class="small text-gray-600 mt-3">
+                <i class="fas fa-lock"></i> Cette page est personnelle : son adresse contient un code secret. Elle vous a aussi été envoyée par e-mail.
+            </p>
+        </div>
+    </div>
+{% endblock %}

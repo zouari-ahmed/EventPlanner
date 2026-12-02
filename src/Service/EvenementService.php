@@ -98,6 +98,24 @@ class EvenementService
     }
 
     /**
+     * Pour une liste d'événements : inscrits, complet, places restantes.
+     * Résultat : [ id => ['inscrits' => 12, 'complet' => false, 'restantes' => 8], ... ]
+     */
+    public function getStatsPourListe(array $evenements): array
+    {
+        $stats = [];
+        foreach ($evenements as $evenement) {
+            $stats[$evenement->getId()] = [
+                'inscrits' => $this->getNombreInscriptions($evenement),
+                'complet' => $this->estComplet($evenement),
+                'restantes' => $this->getPlacesRestantes($evenement),
+            ];
+        }
+
+        return $stats;
+    }
+
+    /**
      * Places restantes (utile pour l'affichage).
      */
     public function getPlacesRestantes(Evenement $evenement): int

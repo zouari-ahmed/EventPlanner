@@ -1,159 +1,123 @@
-{% extends 'base.html.twig' %}
+{% extends 'layouts/public.html.twig' %}
+{% import 'partials/_macros.html.twig' as ui %}
 
-{% block title %}Tableau de bord{% endblock %}
+{% block title %}Accueil{% endblock %}
 
-{% block body %}
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
-        <div>
-            <h1 class="h3 mb-0 text-gray-800">Tableau de bord — Administration</h1>
-            <p class="text-gray-600 mb-0">Vue d'ensemble des événements et inscriptions de l'ISAAS</p>
-        </div>
-        <a href="{{ path('app_evenement_new') }}" class="btn btn-primary btn-sm shadow-sm mt-2">
-            <i class="fas fa-plus fa-sm"></i> Publier un événement
-        </a>
-    </div>
+{# ===== HERO : présentation de la plateforme ===== #}
+{% block hero %}
+<section class="ep-hero">
+    <div class="container-xl">
+        <div class="row align-items-center">
+            <div class="col-lg-7 mb-5 mb-lg-0">
+                <span class="ep-pill mb-3"><span class="ep-pill-dot"></span> {{ nbAVenir }} événement(s) à venir à l'ISAAS</span>
+                <h1 class="ep-hero-title">Ne ratez plus aucun<br><span class="ep-gradient-text">événement du campus</span></h1>
+                <p class="ep-hero-sub">Conférences, ateliers, hackathons et formations : découvrez le programme de l'ISAAS Sfax, inscrivez-vous en 30 secondes et recevez votre billet par e-mail.</p>
+                <div class="d-flex flex-wrap">
+                    <a href="{{ path('app_evenement_index') }}" class="btn btn-lg ep-btn-gradient mr-3 mb-2">
+                        <i class="fas fa-compass"></i> Explorer les événements
+                    </a>
+                    <a href="#comment-ca-marche" class="btn btn-lg ep-btn-ghost-dark mb-2">Comment ça marche ?</a>
+                </div>
+            </div>
 
-    {# ===== 4 cartes de chiffres clés ===== #}
-    {% set cartes = [
-        {titre: 'Événements', valeur: chiffres.nbEvenements, icone: 'fa-calendar-alt', couleur: 'primary', lien: path('app_evenement_gestion')},
-        {titre: 'À venir', valeur: chiffres.nbAVenir, icone: 'fa-hourglass-half', couleur: 'info', lien: path('app_evenement_index')},
-        {titre: 'Inscriptions confirmées', valeur: chiffres.nbInscriptions, icone: 'fa-user-check', couleur: 'success', lien: path('app_evenement_gestion')},
-        {titre: 'Catégories', valeur: chiffres.nbCategories, icone: 'fa-tags', couleur: 'warning', lien: path('app_categorie_index')},
-    ] %}
-    <div class="row">
-        {% for carte in cartes %}
-            <div class="col-xl-3 col-md-6 mb-4">
-                <a href="{{ carte.lien }}" class="text-decoration-none">
-                    <div class="card border-left-{{ carte.couleur }} shadow h-100 py-2">
-                        <div class="card-body">
-                            <div class="row no-gutters align-items-center">
-                                <div class="col mr-2">
-                                    <div class="text-xs font-weight-bold text-{{ carte.couleur }} text-uppercase mb-1">{{ carte.titre }}</div>
-                                    <div class="h4 mb-0 font-weight-bold text-gray-800">{{ carte.valeur }}</div>
-                                </div>
-                                <div class="col-auto"><i class="fas {{ carte.icone }} fa-2x text-gray-300"></i></div>
-                            </div>
-                        </div>
+            {# Aperçu "code" du prochain événement : clin d'œil informatique #}
+            <div class="col-lg-5">
+                {% set prochain = prochains|first %}
+                <div class="ep-code-card">
+                    <div class="ep-terminal-bar">
+                        <span class="ep-dot r"></span><span class="ep-dot y"></span><span class="ep-dot g"></span>
+                        <span class="font-mono small ml-2" style="color:#94a3b8;">prochain-evenement.json</span>
                     </div>
-                </a>
-            </div>
-        {% endfor %}
-    </div>
-
-    <div class="row">
-        {# ===== Graphique : taux d'occupation moyen par catégorie ===== #}
-        <div class="col-xl-7 mb-4">
-            <div class="card shadow h-100">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-chart-bar"></i> Taux d'occupation moyen par catégorie</h6>
-                </div>
-                <div class="card-body">
-                    <div style="height: 300px;"><canvas id="graphiqueOccupation"></canvas></div>
-                </div>
-            </div>
-        </div>
-
-        {# ===== Prochains événements ===== #}
-        <div class="col-xl-5 mb-4">
-            <div class="card shadow h-100">
-                <div class="card-header py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-bolt"></i> Prochains événements</h6>
-                    <a href="{{ path('app_evenement_gestion') }}" class="small">Tout voir &rarr;</a>
-                </div>
-                <div class="card-body">
-                    {% for evenement in prochains %}
-                        <a href="{{ path('app_evenement_admin_show', {id: evenement.id}) }}" class="d-flex align-items-center text-decoration-none py-2 {{ not loop.last ? 'border-bottom' }}">
-                            <div class="text-center bg-primary text-white rounded mr-3 py-1" style="min-width: 54px;">
-                                <div class="h5 mb-0 font-weight-bold">{{ evenement.dateDebut|date('d') }}</div>
-                                <div class="small text-uppercase">{{ evenement.dateDebut|date('m/y') }}</div>
-                            </div>
-                            <div class="flex-grow-1">
-                                <div class="font-weight-bold text-gray-800">{{ evenement.titre }}</div>
-                                <div class="small text-gray-600">
-                                    <i class="fas fa-map-marker-alt"></i> {{ evenement.lieu }}
-                                </div>
-                                {{ include('evenement/_badge_places.html.twig', {complet: stats[evenement.id].complet, restantes: stats[evenement.id].restantes}) }}
-                            </div>
+<pre class="ep-code mb-0">{% if prochain %}{
+  <span class="k">"titre"</span>: <span class="s">"{{ prochain.titre }}"</span>,
+  <span class="k">"categorie"</span>: <span class="s">"{{ prochain.categorie.nom }}"</span>,
+  <span class="k">"date"</span>: <span class="s">"{{ prochain.dateDebut|date('d/m/Y H:i') }}"</span>,
+  <span class="k">"lieu"</span>: <span class="s">"{{ prochain.lieu }}"</span>,
+  <span class="k">"places"</span>: <span class="n">{{ stats[prochain.id].restantes }}</span>,
+  <span class="k">"complet"</span>: <span class="n">{{ stats[prochain.id].complet ? 'true' : 'false' }}</span>
+}{% else %}{ <span class="k">"evenements"</span>: [] }{% endif %}<span class="ep-cursor"></span></pre>
+                    {% if prochain %}
+                        <a href="{{ path('app_evenement_show', {id: prochain.id}) }}" class="ep-code-link">
+                            <span class="font-mono">$ open --event {{ prochain.id }}</span> <i class="fas fa-arrow-right"></i>
                         </a>
-                    {% else %}
-                        <p class="text-muted mb-0">Aucun événement à venir.</p>
-                    {% endfor %}
+                    {% endif %}
                 </div>
             </div>
         </div>
-    </div>
 
-    {# ===== Détail par catégorie ===== #}
-    <div class="card shadow mb-4">
-        <div class="card-header py-3">
-            <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-table"></i> Détail par catégorie</h6>
-        </div>
-        <div class="card-body">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="thead-light">
-                        <tr>
-                            <th>Catégorie</th>
-                            <th class="text-center">Événements</th>
-                            <th class="text-center">Inscrits / Capacité</th>
-                            <th class="text-center">Complets</th>
-                            <th style="width: 35%;">Taux d'occupation moyen</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                    {% for ligne in parCategorie %}
-                        {% set couleur = ligne.tauxMoyen >= 100 ? 'danger' : (ligne.tauxMoyen >= 75 ? 'warning' : 'success') %}
-                        <tr>
-                            <td class="font-weight-bold text-gray-800">{{ ligne.categorie.nom }}</td>
-                            <td class="text-center">{{ ligne.nbEvenements }}</td>
-                            <td class="text-center">{{ ligne.inscrits }} / {{ ligne.capacite }}</td>
-                            <td class="text-center">
-                                {% if ligne.complets > 0 %}<span class="badge badge-danger">{{ ligne.complets }}</span>{% else %}0{% endif %}
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <div class="progress flex-grow-1 mr-2" style="height: 8px;">
-                                        <div class="progress-bar bg-{{ couleur }}" style="width: {{ min(ligne.tauxMoyen, 100) }}%"></div>
-                                    </div>
-                                    <span class="small font-weight-bold" style="min-width: 48px;">{{ ligne.tauxMoyen }} %</span>
-                                </div>
-                            </td>
-                        </tr>
-                    {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+        {# Chiffres clés #}
+        <div class="row ep-hero-stats">
+            <div class="col-6 col-md-3"><div class="ep-kpi"><div class="v">{{ nbAVenir }}</div><div class="l">événements à venir</div></div></div>
+            <div class="col-6 col-md-3"><div class="ep-kpi"><div class="v">{{ placesLibres }}</div><div class="l">places disponibles</div></div></div>
+            <div class="col-6 col-md-3"><div class="ep-kpi"><div class="v">{{ chiffres.nbInscriptions }}</div><div class="l">étudiants inscrits</div></div></div>
+            <div class="col-6 col-md-3"><div class="ep-kpi"><div class="v">{{ chiffres.nbCategories }}</div><div class="l">catégories</div></div></div>
         </div>
     </div>
+</section>
 {% endblock %}
 
-{% block javascripts %}
-    <script src="{{ asset('sb-admin-2/vendor/chart.js/Chart.min.js') }}"></script>
-    <script>
-        // Données envoyées par le contrôleur (StatistiqueService), converties en JSON par Twig
-        var libelles = {{ parCategorie|map(l => l.categorie.nom)|json_encode|raw }};
-        var taux = {{ parCategorie|map(l => l.tauxMoyen)|json_encode|raw }};
+{% block body %}
+    {# ===== Catégories ===== #}
+    <section class="mb-5">
+        <div class="ep-section-head">
+            <span class="ep-kicker">// catégories</span>
+            <h2>Trouvez ce qui vous intéresse</h2>
+        </div>
+        <div class="row">
+            {% for ligne in categories %}
+                <div class="col-6 col-lg-3 mb-4">
+                    <a href="{{ path('app_evenement_index', {categorie: ligne.categorie.id}) }}" class="ep-cat-tile {{ ui.cat_classe(ligne.categorie.nom) }}">
+                        <span class="ep-cat-icon"><i class="fas {{ ui.cat_icone(ligne.categorie.nom) }}"></i></span>
+                        <span class="ep-cat-name">{{ ligne.categorie.nom }}</span>
+                        <span class="ep-cat-count">{{ ligne.nbAVenir }} à venir <i class="fas fa-arrow-right"></i></span>
+                    </a>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 
-        new Chart(document.getElementById('graphiqueOccupation'), {
-            type: 'bar',
-            data: {
-                labels: libelles,
-                datasets: [{
-                    label: "Taux d'occupation moyen (%)",
-                    data: taux,
-                    backgroundColor: taux.map(function (t) { return t >= 100 ? '#e74a3b' : (t >= 75 ? '#f6c23e' : '#4e73df'); }),
-                    borderRadius: 4
-                }]
-            },
-            options: {
-                maintainAspectRatio: false,
-                legend: { display: false },
-                scales: {
-                    yAxes: [{ ticks: { beginAtZero: true, max: 100, callback: function (v) { return v + ' %'; } } }],
-                    xAxes: [{ gridLines: { display: false } }]
-                },
-                tooltips: { callbacks: { label: function (item) { return item.yLabel + ' %'; } } }
-            }
-        });
-    </script>
+    {# ===== Prochains événements ===== #}
+    <section class="mb-5">
+        <div class="ep-section-head d-flex justify-content-between align-items-end flex-wrap">
+            <div>
+                <span class="ep-kicker">// à ne pas manquer</span>
+                <h2>Prochains événements</h2>
+            </div>
+            <a href="{{ path('app_evenement_index') }}" class="font-weight-bold mb-2">Voir tout le programme <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="row">
+            {% for evenement in prochains %}
+                <div class="col-xl-4 col-md-6 mb-4">
+                    {{ include('evenement/_carte.html.twig', {s: stats[evenement.id]}) }}
+                </div>
+            {% else %}
+                <div class="col-12"><p class="text-gray-600">Aucun événement à venir pour le moment.</p></div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ===== Comment ça marche ===== #}
+    <section class="mb-4" id="comment-ca-marche">
+        <div class="ep-section-head text-center">
+            <span class="ep-kicker">// comment ça marche</span>
+            <h2>Inscrit en 3 étapes, sans créer de compte</h2>
+        </div>
+        <div class="row">
+            {% set etapes = [
+                {n: '01', icone: 'fa-search', titre: 'Choisissez', texte: "Parcourez le catalogue, filtrez par catégorie ou cherchez par mot-clé."},
+                {n: '02', icone: 'fa-user-check', titre: 'Inscrivez-vous', texte: "Votre nom et votre e-mail suffisent. La place est réservée immédiatement."},
+                {n: '03', icone: 'fa-envelope-open-text', titre: 'Recevez votre billet', texte: "Un e-mail de confirmation avec le rendez-vous à ajouter à votre agenda."},
+            ] %}
+            {% for etape in etapes %}
+                <div class="col-md-4 mb-4">
+                    <div class="ep-step h-100">
+                        <span class="ep-step-n">{{ etape.n }}</span>
+                        <span class="ep-step-icon"><i class="fas {{ etape.icone }}"></i></span>
+                        <h5 class="font-weight-bold text-gray-900">{{ etape.titre }}</h5>
+                        <p class="text-gray-600 mb-0">{{ etape.texte }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
 {% endblock %}

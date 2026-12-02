@@ -39,6 +39,29 @@ class Inscription
     #[ORM\Column(length: 255)]
     private ?string $emailParticipant = null;
 
+    // Jeton secret envoyé par e-mail (lien "Mon billet") : le participant peut consulter
+    // et annuler SON inscription sans compte ni mot de passe.
+    #[ORM\Column(length: 32, unique: true, nullable: true)]
+    private ?string $token = null;
+
+    public function __construct()
+    {
+        $this->token = bin2hex(random_bytes(16));   // 32 caractères aléatoires, impossible à deviner
+    }
+
+    public function getToken(): ?string
+    {
+        return $this->token;
+    }
+
+    /**
+     * Numéro de billet lisible, ex : EP-00012
+     */
+    public function getNumeroBillet(): string
+    {
+        return 'EP-' . str_pad((string) $this->id, 5, '0', STR_PAD_LEFT);
+    }
+
     public function getId(): ?int
     {
         return $this->id;

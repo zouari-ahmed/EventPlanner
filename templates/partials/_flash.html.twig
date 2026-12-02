@@ -1,0 +1,10 @@
+{# Messages flash (addFlash dans les contrôleurs) #}
+{% for type, messages in app.flashes %}
+    {% for message in messages %}
+        <div class="alert alert-{{ type }} alert-dismissible fade show ep-alert" role="alert">
+            <i class="fas {{ type == 'success' ? 'fa-check-circle' : (type == 'danger' ? 'fa-exclamation-circle' : 'fa-info-circle') }} mr-1"></i>
+            {{ message }}
+            <button type="button" class="close" data-dismiss="alert">&times;</button>
+        </div>
+    {% endfor %}
+{% endfor %}

@@ -13,6 +13,7 @@ class InscriptionService
         private EvenementService $evenementService,   // un service peut utiliser un autre service
         private InscriptionRepository $inscriptionRepository,
         private EntityManagerInterface $em,
+        private NotificationService $notificationService,   // envoi des e-mails
     ) {
     }
 
@@ -75,6 +76,9 @@ class InscriptionService
 
         $this->em->persist($inscription);
         $this->em->flush();   // INSERT INTO inscription ...
+
+        // E-mail de confirmation + fichier agenda (.ics) en pièce jointe
+        $this->notificationService->envoyerConfirmation($inscription);
     }
 
     /**
@@ -84,5 +88,7 @@ class InscriptionService
     {
         $inscription->setStatut(Inscription::STATUT_ANNULE);
         $this->em->flush();   // UPDATE inscription SET statut = 'ANNULE'
+
+        $this->notificationService->envoyerAnnulation($inscription);
     }
 }

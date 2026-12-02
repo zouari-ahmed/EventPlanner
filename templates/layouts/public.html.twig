@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+
+{# FRONT-OFFICE (espace étudiant) : même squelette base.html.twig,
+   mais navigation en haut comme un vrai site, sans la sidebar d'administration. #}
+
+{% block body_class %}ep-public{% endblock %}
+
+{% block page %}
+    {% include 'partials/_navbar_public.html.twig' %}
+
+    <main class="ep-main">
+        {% block hero %}{% endblock %}
+
+        <div class="container-xl py-4">
+            {% include 'partials/_flash.html.twig' %}
+            {% block body %}{% endblock %}
+        </div>
+    </main>
+
+    {% include 'partials/_footer.html.twig' %}
+{% endblock %}

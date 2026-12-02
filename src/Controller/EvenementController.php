@@ -8,6 +8,7 @@ use App\Form\EvenementType;
 use App\Form\InscriptionType;
 use App\Repository\CategorieRepository;
 use App\Repository\EvenementRepository;
+use App\Service\CalendrierService;
 use App\Service\EvenementService;
 use App\Service\InscriptionService;
 use Doctrine\ORM\EntityManagerInterface;
@@ -46,7 +47,7 @@ final class EvenementController extends AbstractController
 
         return $this->render('evenement/index.html.twig', [
             'evenements' => $evenements,
-            'stats' => $this->calculerStats($evenements),
+            'stats' => $this->evenementService->getStatsPourListe($evenements),
             'categories' => $categorieRepository->findBy([], ['nom' => 'ASC']),
             'categorieSelectionnee' => $categorieSelectionnee,
             'motCle' => $motCle,
@@ -55,38 +56,14 @@ final class EvenementController extends AbstractController
 
     // AGENDA : fichier .ics (format iCalendar) pour ajouter l'événement à Google Agenda, Outlook, téléphone...
     #[Route('/evenements/{id}/agenda.ics', name: 'app_evenement_agenda', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function agenda(int $id, EvenementRepository $evenementRepository): Response
+    public function agenda(int $id, EvenementRepository $evenementRepository, CalendrierService $calendrierService): Response
     {
         $evenement = $evenementRepository->find($id);
         if (!$evenement) {
             throw $this->createNotFoundException("L'événement #$id n'existe pas.");
         }
 
-        // Les dates sont converties en UTC (format iCalendar : 20261208T090000Z)
-        $utc = new \DateTimeZone('UTC');
-        $formater = fn (\DateTimeInterface $d) => \DateTimeImmutable::createFromInterface($d)->setTimezone($utc)->format('Ymd\THis\Z');
-
-        // Échappement des caractères spéciaux du format iCalendar
-        $texte = fn (?string $t) => str_replace(['\\', ';', ',', "\r\n", "\n"], ['\\\\', '\;', '\,', '\n', '\n'], (string) $t);
-
-        $lignes = [
-            'BEGIN:VCALENDAR',
-            'VERSION:2.0',
-            'PRODID:-//ISAAS//EventPlanner//FR',
-            'METHOD:PUBLISH',
-            'BEGIN:VEVENT',
-            'UID:evenement-' . $evenement->getId() . '@eventplanner.isaas.tn',
-            'DTSTAMP:' . $formater(new \DateTimeImmutable()),
-            'DTSTART:' . $formater($evenement->getDateDebut()),
-            'DTEND:' . $formater($evenement->getDateFin()),
-            'SUMMARY:' . $texte($evenement->getTitre()),
-            'DESCRIPTION:' . $texte($evenement->getDescription()),
-            'LOCATION:' . $texte($evenement->getLieu()),
-            'END:VEVENT',
-            'END:VCALENDAR',
-        ];
-
-        return new Response(implode("\r\n", $lignes) . "\r\n", 200, [
+        return new Response($calendrierService->genererIcs($evenement), 200, [
             'Content-Type' => 'text/calendar; charset=UTF-8',
             'Content-Disposition' => 'attachment; filename="evenement-' . $evenement->getId() . '.ics"',
         ]);
@@ -102,7 +79,7 @@ final class EvenementController extends AbstractController
 
         return $this->render('evenement/gestion.html.twig', [
             'evenements' => $evenements,
-            'stats' => $this->calculerStats($evenements),
+            'stats' => $this->evenementService->getStatsPourListe($evenements),
         ]);
     }
 
@@ -146,7 +123,10 @@ final class EvenementController extends AbstractController
             try {
                 // Toute la logique métier est dans le service (jauge, doublon, date, persistance)
                 $inscriptionService->enregistrerInscription($inscription, $evenement);
-                $this->addFlash('success', "Inscription confirmée pour {$inscription->getNomParticipant()} !");
+                $this->addFlash('success', "Inscription confirmée ! Un e-mail de confirmation a été envoyé à {$inscription->getEmailParticipant()}.");
+
+                // Comme sur une vraie plateforme : on affiche le billet du participant
+                return $this->redirectToRoute('app_billet', ['token' => $inscription->getToken()]);
             } catch (\LogicException $e) {
                 $this->addFlash('danger', $e->getMessage());   // message clair venant du service
             }
@@ -228,24 +208,6 @@ final class EvenementController extends AbstractController
 
         $this->addFlash('success', "L'événement a été supprimé.");
         return $this->redirectToRoute('app_evenement_gestion');
-    }
-
-    /**
-     * Pour chaque événement : nombre d'inscrits, complet ou non, places restantes.
-     * Résultat : [ id => ['inscrits' => 12, 'complet' => false, 'restantes' => 8], ... ]
-     */
-    private function calculerStats(array $evenements): array
-    {
-        $stats = [];
-        foreach ($evenements as $evenement) {
-            $stats[$evenement->getId()] = [
-                'inscrits' => $this->evenementService->getNombreInscriptions($evenement),
-                'complet' => $this->evenementService->estComplet($evenement),
-                'restantes' => $this->evenementService->getPlacesRestantes($evenement),
-            ];
-        }
-
-        return $stats;
     }
 
     /**

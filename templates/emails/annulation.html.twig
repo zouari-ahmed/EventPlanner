@@ -1,0 +1,16 @@
+{% extends 'emails/_layout.html.twig' %}
+
+{% block contenu %}
+    <h1 style="font-size:22px;margin:0 0 8px;color:#0f172a;">Inscription annulée</h1>
+    <p style="font-size:15px;line-height:1.6;margin:0 0 24px;">
+        Bonjour <strong>{{ inscription.nomParticipant }}</strong>,<br>
+        votre inscription à l'événement <strong>{{ evenement.titre }}</strong>
+        du {{ evenement.dateDebut|date('d/m/Y à H:i') }} a bien été annulée. Votre place a été libérée pour un autre étudiant.
+    </p>
+    <p style="text-align:center;margin:28px 0 12px;">
+        <a href="{{ url('app_evenement_index') }}"
+           style="display:inline-block;background:#6366F1;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 28px;border-radius:10px;">
+            Découvrir les autres événements
+        </a>
+    </p>
+{% endblock %}

@@ -1,26 +1,21 @@
+{# Menu latéral du BACK-OFFICE (administration) #}
 <ul class="navbar-nav sidebar-tech sidebar sidebar-dark accordion" id="accordionSidebar">
 
-    {# Logo / nom de l'application #}
-    <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ path('app_home') }}">
-        <div class="sidebar-brand-icon"><i class="fas fa-code"></i></div>
-        <div class="sidebar-brand-text mx-2">EventPlanner<span class="text-cyan">_</span></div>
+    <a class="sidebar-brand d-flex align-items-center justify-content-center" href="{{ path('app_admin_dashboard') }}">
+        {% include 'partials/_logo.html.twig' with {taille: 36, clair: true} %}
     </a>
 
     {# Lien actif : on compare le nom de la route courante #}
     {% set route = app.request.attributes.get('_route') %}
 
-    {# ===== ESPACE ÉTUDIANT (public) ===== #}
     <hr class="sidebar-divider my-0">
-    <div class="sidebar-heading mt-3">Espace étudiant</div>
 
-    <li class="nav-item {{ route in ['app_evenement_index', 'app_evenement_show'] ? 'active' }}">
-        <a class="nav-link" href="{{ path('app_evenement_index') }}">
-            <i class="fas fa-fw fa-th-large"></i><span>Catalogue des événements</span>
+    <li class="nav-item">
+        <a class="nav-link" href="{{ path('app_home') }}" target="_blank">
+            <i class="fas fa-fw fa-external-link-alt"></i><span>Voir le site étudiant</span>
         </a>
     </li>
 
-    {# ===== ADMINISTRATION : visible uniquement par l'administrateur connecté ===== #}
-    {% if is_granted('ROLE_ADMIN') %}
     <hr class="sidebar-divider">
     <div class="sidebar-heading">Administration</div>
 
@@ -41,14 +36,6 @@
             <i class="fas fa-fw fa-tags"></i><span>Catégories</span>
         </a>
     </li>
-    {% else %}
-    <hr class="sidebar-divider">
-    <li class="nav-item {{ route == 'app_login' ? 'active' }}">
-        <a class="nav-link" href="{{ path('app_login') }}">
-            <i class="fas fa-fw fa-user-shield"></i><span>Connexion administrateur</span>
-        </a>
-    </li>
-    {% endif %}
 
     <hr class="sidebar-divider d-none d-md-block">
     <div class="text-center d-none d-md-inline">

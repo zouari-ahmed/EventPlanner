@@ -1,0 +1,40 @@
+{# Carte d'un événement (réutilisée sur l'accueil et le catalogue).
+   Variables attendues : evenement, s (stats : inscrits, complet, restantes) #}
+{% import 'partials/_macros.html.twig' as ui %}
+{% set jours = ((evenement.dateDebut|date('Y-m-d')|date('U')) - ('today'|date('U'))) // 86400 %}
+{% set remplissage = evenement.capaciteMax > 0 ? (s.inscrits * 100 / evenement.capaciteMax)|round : 0 %}
+<div class="card h-100 ep-event {{ ui.cat_classe(evenement.categorie.nom) }}">
+    <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="ep-event-media d-block">
+        <div class="ep-date">
+            <div class="jour">{{ evenement.dateDebut|date('d') }}</div>
+            <div class="mois">{{ ui.mois(evenement.dateDebut) }}</div>
+        </div>
+        <div class="ep-countdown {{ jours <= 3 ? 'urgent' }}">
+            {{ jours <= 0 ? "Aujourd'hui" : (jours == 1 ? 'Demain' : 'J-' ~ jours) }}
+        </div>
+        {{ include('evenement/_image.html.twig', {hauteur: '190px'}) }}
+    </a>
+    <div class="card-body d-flex flex-column">
+        <div class="mb-2">
+            <span class="badge ep-cat-badge"><i class="fas {{ ui.cat_icone(evenement.categorie.nom) }}"></i> {{ evenement.categorie.nom }}</span>
+            {{ include('evenement/_badge_places.html.twig', {complet: s.complet, restantes: s.restantes}) }}
+        </div>
+        <h5 class="ep-event-title mb-2">
+            <a href="{{ path('app_evenement_show', {id: evenement.id}) }}">{{ evenement.titre }}</a>
+        </h5>
+        <div class="ep-meta mb-1"><i class="far fa-clock fa-fw"></i> {{ evenement.dateDebut|date('H:i') }} → {{ evenement.dateFin|date('H:i') }}</div>
+        <div class="ep-meta mb-3"><i class="fas fa-map-marker-alt fa-fw"></i> {{ evenement.lieu }}</div>
+
+        <div class="mt-auto">
+            <div class="d-flex justify-content-between ep-meta mb-1">
+                <span>Remplissage</span><span>{{ s.inscrits }}/{{ evenement.capaciteMax }}</span>
+            </div>
+            <div class="progress ep-fill mb-3">
+                <div class="progress-bar {{ s.complet ? 'bg-danger' : (remplissage >= 75 ? 'bg-warning' : 'bg-success') }}" style="width: {{ remplissage }}%"></div>
+            </div>
+            <a href="{{ path('app_evenement_show', {id: evenement.id}) }}" class="btn btn-block {{ s.complet ? 'btn-outline-secondary' : 'ep-btn-gradient' }}">
+                {% if s.complet %}<i class="fas fa-eye"></i> Voir le détail{% else %}S'inscrire <i class="fas fa-arrow-right ml-1"></i>{% endif %}
+            </a>
+        </div>
+    </div>
+</div>

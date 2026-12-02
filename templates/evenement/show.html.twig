@@ -1,4 +1,4 @@
-{% extends 'base.html.twig' %}
+{% extends 'layouts/public.html.twig' %}
 {% import 'partials/_macros.html.twig' as ui %}
 
 {# ESPACE ÉTUDIANT : fiche publique d'un événement + inscription.
@@ -6,32 +6,66 @@
 
 {% block title %}{{ evenement.titre }}{% endblock %}
 
-{% block body %}
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
-        <h1 class="h3 mb-2 text-gray-800">{{ evenement.titre }}</h1>
-        <a href="{{ path('app_evenement_index') }}" class="btn btn-secondary btn-sm mb-2">
-            <i class="fas fa-arrow-left"></i> Retour au catalogue
-        </a>
+{# ===== Bannière : affiche en fond + titre ===== #}
+{% block hero %}
+<section class="ep-cover {{ ui.cat_classe(evenement.categorie.nom) }}"
+         {% if evenement.image %}style="background-image: url('{{ asset('uploads/events/' ~ evenement.image) }}');"{% endif %}>
+    <div class="ep-cover-overlay"></div>
+    <div class="container-xl ep-cover-content">
+        <a href="{{ path('app_evenement_index') }}" class="ep-back"><i class="fas fa-arrow-left"></i> Tous les événements</a>
+        <div class="mt-3">
+            <span class="badge ep-cat-badge"><i class="fas {{ ui.cat_icone(evenement.categorie.nom) }}"></i> {{ evenement.categorie.nom }}</span>
+            {{ include('evenement/_badge_places.html.twig', {complet: complet, restantes: placesRestantes}) }}
+            {% if commence %}<span class="badge badge-secondary">Commencé / passé</span>{% endif %}
+        </div>
+        <h1 class="ep-cover-title">{{ evenement.titre }}</h1>
+        <div class="ep-cover-meta">
+            <span><i class="far fa-calendar"></i> {{ evenement.dateDebut|date('d/m/Y') }}</span>
+            <span><i class="far fa-clock"></i> {{ evenement.dateDebut|date('H:i') }} → {{ evenement.dateFin|date('H:i') }}</span>
+            <span><i class="fas fa-map-marker-alt"></i> {{ evenement.lieu }}</span>
+        </div>
     </div>
+</section>
+{% endblock %}
 
+{% block body %}
     <div class="row">
-        {# ===== Colonne gauche : affiche + description ===== #}
-        <div class="col-lg-8 mb-4">
-            <div class="card shadow h-100">
-                {{ include('evenement/_image.html.twig', {hauteur: '320px'}) }}
-                <div class="card-body">
-                    <span class="badge ep-cat-badge {{ ui.cat_classe(evenement.categorie.nom) }} mb-2"><i class="fas {{ ui.cat_icone(evenement.categorie.nom) }}"></i> {{ evenement.categorie.nom }}</span>
-                    {% if commence %}<span class="badge badge-secondary mb-2">Commencé / passé</span>{% endif %}
-                    <p class="text-gray-800 mb-0">{{ evenement.description|nl2br }}</p>
+        {# ===== Colonne gauche : description ===== #}
+        <div class="col-lg-7 mb-4">
+            <div class="card h-100">
+                <div class="card-body p-4">
+                    <span class="ep-kicker">// à propos</span>
+                    <h4 class="font-weight-bold text-gray-900 mb-3">À propos de l'événement</h4>
+                    <p class="text-gray-800 mb-4" style="line-height: 1.8;">{{ evenement.description|nl2br }}</p>
+
+                    <div class="row">
+                        <div class="col-sm-6 mb-3">
+                            <div class="ep-info"><i class="far fa-calendar-alt"></i><div><div class="l">Début</div><div class="v">{{ evenement.dateDebut|date('d/m/Y à H:i') }}</div></div></div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <div class="ep-info"><i class="far fa-calendar-check"></i><div><div class="l">Fin</div><div class="v">{{ evenement.dateFin|date('d/m/Y à H:i') }}</div></div></div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <div class="ep-info"><i class="fas fa-map-marker-alt"></i><div><div class="l">Lieu</div><div class="v">{{ evenement.lieu }}</div></div></div>
+                        </div>
+                        <div class="col-sm-6 mb-3">
+                            <div class="ep-info"><i class="fas fa-users"></i><div><div class="l">Capacité</div><div class="v">{{ evenement.capaciteMax }} places</div></div></div>
+                        </div>
+                    </div>
+
+                    {# Fichier .ics : ajoute l'événement à Google Agenda, Outlook ou au téléphone #}
+                    <a href="{{ path('app_evenement_agenda', {id: evenement.id}) }}" class="btn btn-outline-primary">
+                        <i class="far fa-calendar-plus"></i> Ajouter à mon agenda
+                    </a>
                 </div>
             </div>
         </div>
 
-        {# ===== Colonne droite : compte à rebours, infos, jauge, inscription ===== #}
-        <div class="col-lg-4 mb-4">
+        {# ===== Colonne droite : compte à rebours, jauge, inscription ===== #}
+        <div class="col-lg-5 mb-4">
             {# Compte à rebours en direct (JavaScript, mis à jour chaque seconde) #}
             {% if not commence %}
-                <div class="card shadow mb-4 ep-timer" id="compte-a-rebours" data-debut="{{ evenement.dateDebut|date('c') }}">
+                <div class="card mb-4 ep-timer" id="compte-a-rebours" data-debut="{{ evenement.dateDebut|date('c') }}">
                     <div class="card-body">
                         <div class="label mb-2"><i class="fas fa-hourglass-half"></i> Commence dans</div>
                         <div class="row no-gutters text-center">
@@ -44,54 +78,34 @@
                 </div>
             {% endif %}
 
-            <div class="card shadow mb-4">
-                <div class="card-body">
-                    <p class="mb-2"><i class="far fa-calendar fa-fw text-primary"></i> <strong>Début :</strong> <span class="font-mono">{{ evenement.dateDebut|date('d/m/Y H:i') }}</span></p>
-                    <p class="mb-2"><i class="far fa-calendar-check fa-fw text-primary"></i> <strong>Fin :</strong> <span class="font-mono">{{ evenement.dateFin|date('d/m/Y H:i') }}</span></p>
-                    <p class="mb-3"><i class="fas fa-map-marker-alt fa-fw text-primary"></i> <strong>Lieu :</strong> {{ evenement.lieu }}</p>
-                    {# Fichier .ics : ajoute l'événement à Google Agenda, Outlook ou au téléphone #}
-                    <a href="{{ path('app_evenement_agenda', {id: evenement.id}) }}" class="btn btn-outline-primary btn-block btn-sm">
-                        <i class="far fa-calendar-plus"></i> Ajouter à mon agenda
-                    </a>
-                </div>
-            </div>
-
-            {# Jauge : calculée par EvenementService #}
-            {% set pourcentage = evenement.capaciteMax > 0 ? (nbInscrits * 100 / evenement.capaciteMax)|round : 0 %}
-            <div class="card shadow mb-4 border-left-{{ complet ? 'danger' : 'success' }}">
-                <div class="card-body">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-xs font-weight-bold text-uppercase {{ complet ? 'text-danger' : 'text-success' }}">Places</span>
-                        {{ include('evenement/_badge_places.html.twig', {complet: complet, restantes: placesRestantes}) }}
+            <div class="card ep-register" id="inscription">
+                <div class="card-body p-4">
+                    {# Jauge : calculée par EvenementService #}
+                    {% set pourcentage = evenement.capaciteMax > 0 ? (nbInscrits * 100 / evenement.capaciteMax)|round : 0 %}
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="font-weight-bold text-gray-900">{{ nbInscrits }} / {{ evenement.capaciteMax }} inscrits</span>
+                        <span class="ep-meta">{{ pourcentage }} %</span>
                     </div>
-                    <div class="h5 mb-2 font-weight-bold text-gray-800">{{ nbInscrits }} / {{ evenement.capaciteMax }} inscrits</div>
-                    <div class="progress" style="height: 10px;">
-                        <div class="progress-bar {{ complet ? 'bg-danger' : (pourcentage >= 75 ? 'bg-warning' : 'bg-success') }}"
-                             style="width: {{ pourcentage }}%"></div>
+                    <div class="progress mb-4" style="height: 8px;">
+                        <div class="progress-bar {{ complet ? 'bg-danger' : (pourcentage >= 75 ? 'bg-warning' : 'bg-success') }}" style="width: {{ pourcentage }}%"></div>
                     </div>
-                </div>
-            </div>
 
-            {# Formulaire d'inscription : affiché seulement si l'événement accepte encore des participants #}
-            <div class="card shadow" id="inscription">
-                <div class="card-header py-3">
-                    <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-user-plus"></i> S'inscrire à cet événement</h6>
-                </div>
-                <div class="card-body">
+                    <h5 class="font-weight-bold text-gray-900 mb-3"><i class="fas fa-ticket-alt text-primary"></i> Réserver ma place</h5>
+
+                    {# Formulaire affiché seulement si l'événement accepte encore des participants #}
                     {% if commence %}
-                        <div class="alert alert-secondary mb-0">
-                            <i class="fas fa-lock"></i> Les inscriptions sont fermées : l'événement a déjà commencé.
-                        </div>
+                        <div class="alert alert-secondary mb-0"><i class="fas fa-lock"></i> Les inscriptions sont fermées : l'événement a déjà commencé.</div>
                     {% elseif complet %}
-                        <div class="alert alert-danger mb-0">
-                            <i class="fas fa-ban"></i> <strong>Complet.</strong> La capacité maximale est atteinte.
-                        </div>
+                        <div class="alert alert-danger mb-0"><i class="fas fa-ban"></i> <strong>Complet.</strong> La capacité maximale est atteinte.</div>
                     {% else %}
                         {{ form_start(form, {attr: {novalidate: 'novalidate'}, action: path('app_evenement_show', {id: evenement.id}) ~ '#inscription'}) }}
                             {{ form_widget(form) }}
-                            <button type="submit" class="btn btn-success btn-block">
+                            <button type="submit" class="btn btn-lg btn-block ep-btn-gradient">
                                 <i class="fas fa-check"></i> Confirmer mon inscription
                             </button>
+                            <p class="small text-gray-600 text-center mt-3 mb-0">
+                                <i class="fas fa-envelope"></i> Vous recevrez votre billet et l'invitation agenda par e-mail.
+                            </p>
                         {{ form_end(form) }}
                     {% endif %}
                 </div>
