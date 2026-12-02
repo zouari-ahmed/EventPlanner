@@ -61,7 +61,7 @@ CREATE TABLE `doctrine_migration_versions` (
 
 LOCK TABLES `doctrine_migration_versions` WRITE;
 /*!40000 ALTER TABLE `doctrine_migration_versions` DISABLE KEYS */;
-INSERT INTO `doctrine_migration_versions` VALUES ('DoctrineMigrations\\Version20261130200803','2026-11-30 21:14:17',870);
+INSERT INTO `doctrine_migration_versions` VALUES ('DoctrineMigrations\\Version20261130200803','2026-11-30 21:14:17',870),('DoctrineMigrations\\Version20261201213739','2026-12-01 22:38:45',159);
 /*!40000 ALTER TABLE `doctrine_migration_versions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -113,10 +113,12 @@ CREATE TABLE `inscription` (
   `statut` varchar(20) NOT NULL,
   `email_participant` varchar(255) NOT NULL,
   `evenement_id` int(11) NOT NULL,
+  `token` varchar(32) DEFAULT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `UNIQ_5E90F6D65F37A13B` (`token`),
   KEY `IDX_5E90F6D6FD02F13` (`evenement_id`),
   CONSTRAINT `FK_5E90F6D6FD02F13` FOREIGN KEY (`evenement_id`) REFERENCES `evenement` (`id`) ON DELETE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -125,7 +127,7 @@ CREATE TABLE `inscription` (
 
 LOCK TABLES `inscription` WRITE;
 /*!40000 ALTER TABLE `inscription` DISABLE KEYS */;
-INSERT INTO `inscription` VALUES (1,'sarra gharbi','2026-12-01 21:08:53','CONFIRME','abcsarra@isaas.tn',3),(2,'Sarra G.','2026-12-01 21:09:49','ANNULE','sarra@isaas.tn',3),(3,'Sarra Test','2026-12-01 21:11:56','ANNULE','sarra@isaas.tn',3);
+INSERT INTO `inscription` VALUES (1,'sarra gharbi','2026-12-01 21:08:53','CONFIRME','abcsarra@isaas.tn',3,NULL),(2,'Sarra G.','2026-12-01 21:09:49','ANNULE','sarra@isaas.tn',3,NULL),(3,'Sarra Test','2026-12-01 21:11:56','ANNULE','sarra@isaas.tn',3,NULL),(4,'ahmedz','2026-12-01 21:50:06','CONFIRME','xcarra@isaas.tn',2,NULL),(5,'fatma','2026-12-01 22:19:53','CONFIRME','oosra@isaas.tn',2,NULL),(6,'ali','2026-12-01 22:21:39','CONFIRME','kioe@isaas.tn',3,NULL),(7,'ture','2026-12-01 22:44:37','CONFIRME','moiuy@isaas.tn',2,'be9a5c6ecbd347a48533c76473706b6e'),(8,'cscc','2026-12-01 22:47:05','CONFIRME','rra@isaas.tn',4,'2d0ce835258beec5150d7db7acbccfe7'),(9,'ahmedzouari','2026-12-01 22:49:34','CONFIRME','ahmedzouari208@gmail.com',4,'9871100652d275daa115a91af25b2d45'),(10,'ahmed zouari','2026-12-02 15:56:23','CONFIRME','ahmedzouari208@gmail.com',2,'29f04647268671d9f978f9842e6c0182');
 /*!40000 ALTER TABLE `inscription` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -167,4 +169,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-01 21:20:31
+-- Dump completed on 2026-12-02 16:50:23
