@@ -28,6 +28,12 @@ Projet Symfony — Licence 3 Informatique de Gestion (BI & E-Business) — Anné
 **C. Catégories**
 - CRUD complet ; suppression bloquée si la catégorie contient des événements
 
+**Billet et e-mails (côté étudiant, sans compte)**
+- Après l'inscription : billet numéroté (`/mon-billet/{token}`, lien secret de 32 caractères)
+- E-mail de confirmation avec le fichier agenda `.ics` en pièce jointe, e-mail d'annulation
+- Le participant peut annuler lui-même son inscription depuis son billet
+- « Retrouver mon billet » : les liens sont renvoyés par e-mail
+
 **Tableau de bord**
 - Chiffres clés, taux d'occupation moyen par catégorie (graphique Chart.js), prochains événements
 
@@ -50,16 +56,23 @@ composer install
 # 2. Configurer la base de données dans .env (XAMPP : utilisateur root sans mot de passe)
 # DATABASE_URL="mysql://root:@127.0.0.1:3306/eventplanner?serverVersion=10.4.32-MariaDB&charset=utf8mb4"
 
-# 3. Créer la base et les tables
+# 3. Créer la base
 php bin/console doctrine:database:create
+
+# 4. Choisir UNE des deux options :
+#  A) Données de démonstration (événements, inscrits, compte admin) :
+#     phpMyAdmin > base "eventplanner" > Importer > database/eventplanner.sql
+#  B) Base vide : créer les tables puis le compte organisateur
 php bin/console doctrine:migrations:migrate
+php bin/console app:creer-admin
 
-#    ou bien importer les données de démonstration :
-#    phpMyAdmin > base "eventplanner" > Importer > database/eventplanner.sql
-
-# 4. Lancer le serveur
-symfony serve        # ou : php -S 127.0.0.1:8000 -t public
+# 5. Lancer le serveur
+symfony serve
 ```
+
+**E-mails (optionnel)** : par défaut `MAILER_DSN=null://null` (aucun envoi). Pour envoyer de vrais
+e-mails, créer un fichier `.env.local` (jamais commité) avec par exemple
+`MAILER_DSN=smtp://adresse%40gmail.com:MOT_DE_PASSE_APPLICATION@smtp.gmail.com:587`.
 
 Ouvrir ensuite http://127.0.0.1:8000
 
@@ -71,37 +84,45 @@ Ouvrir ensuite http://127.0.0.1:8000
 
 | Espace étudiant (public) | Administration (`/admin/...`) |
 |---|---|
-| `/evenements` : catalogue, filtre, recherche | `/admin` : tableau de bord statistique |
+| `/` : accueil (chiffres, catégories, prochains événements) | `/admin` : tableau de bord statistique |
+| `/evenements` : catalogue, filtre, recherche | `/admin/categories` : gestion des catégories |
 | `/evenements/{id}` : fiche + inscription | `/admin/evenements` : gestion (CRUD) |
-| | `/admin/evenements/{id}` : liste des inscrits, annulation, export CSV |
-| | `/admin/categories` : gestion des catégories |
+| `/mon-billet/{token}` : billet, annulation | `/admin/evenements/{id}` : liste des inscrits, annulation, export CSV |
+| `/retrouver-mon-billet` | `/admin/profil` : changer son mot de passe |
 
-L'espace étudiant est public. L'administration est protégée par le composant **Security** :
-toutes ses pages sont regroupées sous `/admin`, et une seule règle les réserve à l'administrateur :
-`access_control: - { path: ^/admin, roles: ROLE_ADMIN }` (`config/packages/security.yaml`).
+L'espace étudiant est public : un étudiant s'inscrit avec son nom et son e-mail, sans compte.
+L'administration est protégée par le composant **Security** : toutes ses pages sont sous `/admin`,
+et la règle `access_control: - { path: ^/admin, roles: ROLE_ADMIN }` les réserve aux organisateurs.
 
-**Compte administrateur de démonstration** — page `/login` :
+Les organisateurs sont des utilisateurs Doctrine (entité `User`, table `user`) : e-mail unique,
+rôles, mot de passe **haché** (bcrypt). Connexion par formulaire (`form_login` + jeton CSRF),
+case « Se souvenir de moi » (7 jours), déconnexion. Il n'y a pas d'inscription publique pour les
+administrateurs : un compte se crée (ou son mot de passe se réinitialise) avec
+`php bin/console app:creer-admin`.
 
-| Identifiant | Mot de passe |
+**Compte organisateur de démonstration** — page `/login` :
+
+| E-mail | Mot de passe |
 |---|---|
-| `admin` | `Isaas@2026` |
-
-Le mot de passe est stocké haché (bcrypt). Pour le changer : `php bin/console security:hash-password`,
-puis remplacer la valeur `password` dans `security.yaml`.
+| `admin@isaas.tn` | `Isaas@2026` |
 
 ## Architecture
 
 ```
 src/
-├── Controller/   HomeController, CategorieController, EvenementController, InscriptionController, SecurityController
-├── Entity/       Categorie, Evenement, Inscription
-├── Form/         CategorieType, EvenementType, InscriptionType
-├── Repository/   un repository par entité (généré par make:entity)
-└── Service/      EvenementService, InscriptionService, StatistiqueService
+├── Command/      CreerAdminCommand (app:creer-admin)
+├── Controller/   HomeController, EvenementController, CategorieController, InscriptionController,
+│                 BilletController, SecurityController, ProfilController
+├── Entity/       Categorie, Evenement, Inscription, User
+├── Form/         CategorieType, EvenementType, InscriptionType, ChangementMotDePasseType
+├── Repository/   un repository par entité (généré par make:entity / make:user)
+└── Service/      EvenementService, InscriptionService, StatistiqueService,
+                  NotificationService (e-mails), CalendrierService (fichier .ics)
 templates/
-├── base.html.twig            squelette maître (asset(), blocs, messages flash)
-├── partials/                 _navbar, _sidebar, _footer (inclus avec include)
-├── home/ categorie/ evenement/ inscription/
+├── base.html.twig            squelette maître (asset(), blocs, messages flash) - back-office
+├── layouts/public.html.twig  mise en page du front-office (hérite de base.html.twig)
+├── partials/                 _navbar, _sidebar, _footer, _navbar_public, _flash (inclus avec include)
+├── home/ evenement/ categorie/ inscription/ billet/ admin/ security/ emails/
 migrations/                   migrations Doctrine
 database/eventplanner.sql     export SQL avec données de démonstration
 ```
@@ -118,4 +139,6 @@ Categorie (1) <── ManyToOne ── (*) Evenement (1) <── ManyToOne ─�
 |---|---|
 | `EvenementService` | `getEvenementsAVenir()`, `getEvenementsParCategorie()`, `getNombreInscriptions()`, `estComplet()`, `getPlacesRestantes()`, `getTauxOccupation()`, `rechercherEvenements()` |
 | `InscriptionService` | `peutSinscrire()`, `isEmailDejaInscrit()`, `enregistrerInscription()`, `annulerInscription()`, `estCommence()` |
-| `StatistiqueService` | `getChiffresCles()`, `getStatistiquesParCategorie()` |
+| `StatistiqueService` | `getChiffresCles()`, `getStatistiquesParCategorie()`, `getCategoriesAvecNombreAVenir()` |
+| `NotificationService` | `envoyerConfirmation()`, `envoyerAnnulation()`, `envoyerMesBillets()` |
+| `CalendrierService` | `genererIcs()` |

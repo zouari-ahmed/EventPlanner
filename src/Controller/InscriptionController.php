@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\Inscription;
 use App\Repository\EvenementRepository;
 use App\Repository\InscriptionRepository;
 use App\Service\InscriptionService;
@@ -60,6 +61,12 @@ final class InscriptionController extends AbstractController
 
         if (!$this->isCsrfTokenValid('annuler' . $inscription->getId(), $request->request->get('_token'))) {
             $this->addFlash('danger', 'Jeton de sécurité invalide.');
+            return $this->redirectToRoute('app_evenement_admin_show', ['id' => $evenementId]);
+        }
+
+        // Déjà annulée : on ne refait rien (pas de deuxième e-mail au participant)
+        if ($inscription->getStatut() === Inscription::STATUT_ANNULE) {
+            $this->addFlash('warning', 'Cette inscription est déjà annulée.');
             return $this->redirectToRoute('app_evenement_admin_show', ['id' => $evenementId]);
         }
 
