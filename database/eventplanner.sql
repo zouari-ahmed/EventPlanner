@@ -86,7 +86,7 @@ CREATE TABLE `evenement` (
   PRIMARY KEY (`id`),
   KEY `IDX_B26681EBCF5E72D` (`categorie_id`),
   CONSTRAINT `FK_B26681EBCF5E72D` FOREIGN KEY (`categorie_id`) REFERENCES `categorie` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -95,7 +95,7 @@ CREATE TABLE `evenement` (
 
 LOCK TABLES `evenement` WRITE;
 /*!40000 ALTER TABLE `evenement` DISABLE KEYS */;
-INSERT INTO `evenement` VALUES (2,'Conférence IA et Business','Une conférence sur l\'impact de l\'intelligence artificielle dans les entreprises tunisiennes, animée par des experts du secteur. Ouverte à tous les étudiants de l\'ISAAS.','2026-12-08 10:00:00','2026-12-08 12:00:00','Amphi A, ISAAS Sfax',50,'product-school-djicd7b-lle-unsplash-6b0f1913e9c4d.jpg','2026-12-01 19:59:31',2),(3,'Atelier Symfony pour débutants','Atelier pratique pour découvrir le framework Symfony : création d\'un projet, routes, contrôleurs, Twig et Doctrine. Apportez votre ordinateur portable.','2026-12-15 15:00:00','2026-12-15 19:00:00','Salle Informatique 2, ISAAS Sfax',2,'thisisengineering-h4cllkv3pqw-unsplash-6b0f1e6bf38b4.jpg','2026-12-01 20:13:40',3),(4,'Hackathon E-Business 2027','48 heures pour imaginer et développer une solution e-business innovante en équipe de 4. Prix pour les 3 meilleures équipes. Mentors et repas offerts.','2027-12-10 09:00:00','2027-12-10 13:00:00','Hall principal, ISAAS Sfax',30,'product-school-xzkk5xt8xrk-unsplash-6b0f1e91b7e71.jpg','2026-12-01 20:18:49',4);
+INSERT INTO `evenement` VALUES (2,'Conférence IA et Business','Une conférence sur l\'impact de l\'intelligence artificielle dans les entreprises tunisiennes, animée par des experts du secteur. Ouverte à tous les étudiants de l\'ISAAS.','2026-12-08 10:00:00','2026-12-08 12:00:00','Amphi A, ISAAS Sfax',50,'product-school-djicd7b-lle-unsplash-6b0f1913e9c4d.jpg','2026-12-01 19:59:31',2),(3,'Atelier Symfony pour débutants','Atelier pratique pour découvrir le framework Symfony : création d\'un projet, routes, contrôleurs, Twig et Doctrine. Apportez votre ordinateur portable.','2026-12-15 15:00:00','2026-12-15 19:00:00','Salle Informatique 2, ISAAS Sfax',2,'thisisengineering-h4cllkv3pqw-unsplash-6b0f1e6bf38b4.jpg','2026-12-01 20:13:40',3),(4,'Hackathon E-Business 2027','48 heures pour imaginer et développer une solution e-business innovante en équipe de 4. Prix pour les 3 meilleures équipes. Mentors et repas offerts.','2026-12-02 22:15:00','2026-12-02 23:00:00','Hall principal, ISAAS Sfax',30,'product-school-xzkk5xt8xrk-unsplash-6b0f1e91b7e71.jpg','2026-12-01 20:18:49',4),(5,'Conférence Cybersécurité : protéger son entreprise','Un expert en sécurité informatique présente les attaques les plus fréquentes contre les PME tunisiennes (phishing, rançongiciels) et les bonnes pratiques pour s\'en protéger.','2026-12-10 09:30:00','2026-12-10 11:30:00','Amphi B, ISAAS Sfax',80,NULL,'2026-12-03 10:53:02',2),(6,'Conférence : le e-commerce en Tunisie','Retour d\'expérience de fondateurs de boutiques en ligne tunisiennes : paiement électronique, logistique, marketing digital et réseaux sociaux.','2027-01-14 14:00:00','2027-01-14 16:00:00','Amphi A, ISAAS Sfax',60,NULL,'2026-12-03 10:53:02',2),(7,'Atelier Git et GitHub','Apprenez à versionner votre code : commit, branches, fusion et travail en équipe sur GitHub. Apportez votre ordinateur portable.','2026-12-12 14:00:00','2026-12-12 17:00:00','Labo 2, ISAAS Sfax',20,NULL,'2026-12-03 10:53:02',3),(8,'Atelier Power BI : tableaux de bord','Construire un tableau de bord interactif à partir de données de ventes : import, nettoyage, graphiques et indicateurs clés.','2027-01-20 09:00:00','2027-01-20 12:00:00','Salle Informatique 1, ISAAS Sfax',25,NULL,'2026-12-03 10:53:02',3),(9,'Concours de programmation ISAAS','Résolvez un maximum d\'exercices d\'algorithmique en 3 heures, seul ou en binôme. Classement en direct et prix pour les 3 premiers.','2026-12-19 09:00:00','2026-12-19 12:00:00','Salle Informatique 2, ISAAS Sfax',40,NULL,'2026-12-03 10:53:02',4),(10,'Formation certifiante : Marketing digital','Cycle de 4 séances : stratégie digitale, référencement (SEO), publicité sur les réseaux sociaux et analyse des résultats. Attestation à la fin du cycle.','2027-02-03 15:00:00','2027-02-03 18:00:00','Salle 12, ISAAS Sfax',30,NULL,'2026-12-03 10:53:02',5);
 /*!40000 ALTER TABLE `evenement` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -197,4 +197,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-02 20:09:35
+-- Dump completed on 2026-12-03 10:55:17

@@ -142,3 +142,45 @@ Categorie (1) <── ManyToOne ── (*) Evenement (1) <── ManyToOne ─�
 | `StatistiqueService` | `getChiffresCles()`, `getStatistiquesParCategorie()`, `getCategoriesAvecNombreAVenir()` |
 | `NotificationService` | `envoyerConfirmation()`, `envoyerAnnulation()`, `envoyerMesBillets()` |
 | `CalendrierService` | `genererIcs()` |
+---
+
+## Choix de conception
+
+**Les règles métier sont vérifiées côté serveur, pas seulement dans Twig.**
+Cacher le formulaire quand l'événement est complet ne protège de rien : une
+requête forgée passerait. `InscriptionService::enregistrerInscription()`
+revérifie trois conditions et lève une `LogicException` si l'une échoue —
+événement déjà commencé, capacité atteinte, e-mail déjà inscrit.
+
+**Les contrôleurs ne contiennent pas de logique métier.** Ils lisent la requête,
+appellent un service, rendent un template. Les calculs de places, les règles
+d'inscription, les e-mails et les statistiques vivent dans cinq services injectés
+par autowiring, ce qui évite de réécrire le même calcul à deux endroits.
+
+**Annuler ne supprime rien.** Le statut passe à `ANNULE` : l'historique est
+conservé, et comme seules les inscriptions `CONFIRME` sont comptées, la place
+redevient libre.
+
+**Un billet sans compte.** Chaque inscription reçoit un jeton de 32 caractères
+(`bin2hex(random_bytes(16))`) généré dans le constructeur de l'entité. La route
+ne l'accepte qu'au format `[a-f0-9]{32}`.
+
+**Les e-mails sont normalisés** avec `mb_strtolower(trim(...))` avant comparaison
+et enregistrement, pour que `Ali@Gmail.com ` et `ali@gmail.com` soient la même
+personne.
+
+**Toute action qui modifie des données passe en POST avec un jeton CSRF** —
+suppression, annulation. Jamais un simple lien. Les valeurs des requêtes passent
+par `setParameter()`, jamais par concaténation.
+
+---
+
+## Limites connues
+
+- Pas de pagination sur le catalogue ni sur la liste des inscrits : suffisant pour
+  le volume d'un établissement, à revoir au-delà.
+- Les statistiques du tableau de bord sont recalculées à chaque affichage, sans cache.
+- Les affiches sont stockées sur le disque local, pas sur un service de stockage externe.
+- Les e-mails partent de façon synchrone pendant la requête, sans file d'attente.
+- Le compte de démonstration ci-dessus n'existe que pour l'évaluation locale ;
+  il doit être supprimé avant tout déploiement.
